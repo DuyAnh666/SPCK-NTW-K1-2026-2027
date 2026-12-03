@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cá nhân</title>
+    <link rel="stylesheet" href="./css/canhan.css">
+</head>
+
+<body>
+    <div class="tongQuan">
+        <div>
+            <h3>Không gian cá nhân</h3>
+            <h1>TRANG CÁ NHÂN</h1>
+            <P>Quản lý bài viết, nội dung đã lưu và bạn bè của bạn.</P>
+        </div>
+    </div> <br>
+    <div class="tab-dieu-huong">
+        <button id="tong-quan">Tổng quan</button>
+        <button id="da-luu">Đã Lưu</button>
+        <button id="ban-be">Bạn bè</button>
+    </div> <br>
+    <!-- Khối tổng quan -->
+    <div class="khoi-tong-quan"> 
+        <!-- Khối thống kê số bài viết -->
+        <div class="thongke1">
+            <div class="thongke11">
+                <h2>0</h2>
+                <span>Bài viết riêng tư</span>
+            </div>
+
+            <div class="thongke11">
+                <h2>0</h2>
+                <span>Bài viết cộng đồng</span>
+            </div>
+
+            <div class="thongke11">
+                <h2>0</h2>
+                <span>Bình luận đóng góp</span>
+            </div>
+        </div> <br> <br>
+
+        <!-- Khối thống kê cột bài viết -->
+        <div class="thongke2"> 
+            <div class="thongke22">
+                <h3>Chủ đề riêng tư</h3>
+            </div>
+
+            <div class="thongke22">
+                <h3>Chủ đề cộng đồng</h3>
+            </div>
+
+            <div class="thongke22">
+                <h3>Bài viết riêng tư của tôi</h3>
+            </div>
+
+            <div class="thongke22">
+                <h3>Thảo luận đã tham gia</h3>
+            </div>
+        </div> <br>
+
+        <div class="tongQuan">
+        <h3>Nội dung chờ duyệt/ Cần chỉnh sửa</h3>
+    </div>
+    </div> 
+
+    <!-- Khối đã lưu -->
+
+    <div class="khoi-da-luu">
+        <h3>Nội dung đã lưu</h3>
+        <input type="text" placeholder="Tên thư mục mới..." style="width: 80%;">
+        <input type="submit" value="Thêm thư mục" style="width: 19%;">
+
+        <p>Đã lưu</p>
+        <div class="vung-chua-noi-dung-da-luu">
+            <!-- Lưu trữ nội dung đã lưu -->
+        </div>
+    </div> <br>
+    <!-- Khối bạn bè -->
+
+    <div class="khoi-ban-be">
+        <h3>Quản lý bạn bè</h3>
+        <input type="text" placeholder="Tìm thành viên theo tên đăng nhập hoặc họ tên" style="width: 80%;">
+        <input type="submit" value="Tìm thành viên" style="width: 19%;">
+        <div class="quan-ly-ban-be">
+            <div class="item">
+                <p>Lời mời đang chờ</p>
+                <div class="vung-chua-noi-dung-da-luu">
+                    <!-- Lưu trữ lời mời đang chờ -->
+                </div>
+            </div>
+            
+            <div class="item">
+                <p>Bạn bè của tôi</p>
+                <div class="vung-chua-noi-dung-da-luu">
+                    <!-- Lưu trữ danh sách bạn bè -->
+                </div>
+            </div>
+            
+        </div>
+        
+    </div>
+    
+    <script src="./script/canhan.js"></script>
+</body>
+
+</html>
