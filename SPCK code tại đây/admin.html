@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>quản trị</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="content-header">
+            <div class="title-header">
+                Learning2ne1
+            </div>
+            
+            <div class="toggle-header">
+                O
+            </div>
+            
+            <nav>
+                <ul>
+                    <li><a href="discuss.html">Thảo luận</a></li>
+                    <li><a href="">Tài liệu</a></li>
+                    <li><a href="">Cá nhân</a></li>
+                    <li><a href="" class="isIn" >Quản trị</a></li>
+                    
+                    <li id="user" style="display: block;">
+                        <p id="name-user">Trần Quốc Đạt</p>
+                        <div class="user-content">
+                            
+                            <div class="notification">
+                                <input type="button" value="Thông báo">
+                                <div class="pre-notification" >
+                                    <div class="panel-title-row">
+                                        <strong>Thông báo</strong> 
+                                    </div>
+                                    <div class="detail-pre-notification"></div>
+                                    <input type="button" class="view-all" value="Xem tất cả">
+                                </div>
+                            </div>
+                            
+                            <div class="profile">
+                                <input type="button" value="Hồ sơ">
+                                <div class="pre-profile" >
+                                    <a href="#" id="profile-menu-btn">Chỉnh sửa hồ sơ</a>
+                                    <a href="#" id="change-password-btn">Đổi mật khẩu</a>
+                                </div>
+                            </div>
+                            
+                            <input type="button" id="logout-btn" value="Đăng xuất">
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section id="title-admin">
+            <div>
+                <p>Quản trị hệ thống</p>
+                <h2>Quản trị nội dung</h2>
+                <p>Kiểm duyệt bài viết, xử lý báo cáo và quản lý tài khoản.</p>
+            </div>
+        </section>
+                
+        <section id="admin-manage">
+            <input type="button" value="Chờ duyệt &amp; Báo cáo" class="admin-tab-btn isIn" id="tab-content">
+            <input type="button" value="Thống kê" class="admin-tab-btn" id="tab-stats">
+            <input type="button" value="Tài khoản" class="admin-tab-btn" id="tab-accounts">
+        </section>
+
+        <section id="admin-manage-content">
+
+            <div id="content-process" class="admin-panel" >
+                <div class="manage-process-header">
+                    <div>
+                        <h2>Danh sách chờ duyệt &amp; báo cáo</h2>
+                        <p>Duyệt bài viết, tài liệu, bình luận và xử lý báo cáo từ thành viên.</p>
+                    </div>
+                    <select id="process-filter">
+                        <option value="all">Tất cả nội dung</option>
+                        <option value="post">Bài thảo luận</option>
+                        <option value="comment">Bình luận</option>
+                        <option value="document">Tài liệu</option>
+                    </select>
+                </div>
+                <div id="pending-list"></div>
+            </div>
+
+            <div id="content-stat" class="admin-panel" >
+                <h2>Thống kê cộng đồng</h2>
+                <div class="content-stat-detail">
+                    <div class="detail-card">
+                        <h3 id="stat-users">3</h3>
+                        <p>Tài khoản</p>
+                    </div>
+                    <div class="detail-card">
+                        <h3 id="stat-approved">3</h3>
+                        <p>Bài đã duyệt</p>
+                    </div>
+                    <div class="detail-card">
+                        <h3 id="stat-pending">1</h3>
+                        <p>Nội dung chờ duyệt</p>
+                    </div>
+                    <div class="detail-card">
+                        <h3 id="stat-docs">5</h3>
+                        <p>Tài liệu</p>
+                    </div>
+                    <div class="detail-card">
+                        <h3 id="stat-comments">0</h3>
+                        <p>Bình luận</p>
+                    </div>
+                    <div class="detail-card">
+                        <h3 id="stat-reports">0</h3>
+                        <p>Báo cáo chưa xử lý</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="content-account" class="admin-panel" >
+                <h2>Quản lý tài khoản</h2>
+                <p class="panel-desc">Quản trị viên có thể khóa hoặc mở khóa tài khoản thành viên. Không thể tự khóa tài khoản đang sử dụng.</p>
+                <input type="text" id="search-account" placeholder="Tìm kiếm tài khoản...">
+                <div id="account-list"></div>
+            </div>
+
+        </section>
+    </main>
+</body>
+</html>

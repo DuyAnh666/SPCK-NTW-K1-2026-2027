@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>thảo luận</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="content-header">
+            <div class="title-header">
+                Learning2ne1
+            </div>
+            
+            <div class="toggle-header">
+                O
+            </div>
+            
+            <nav>
+                <ul>
+                    <li><a href="discuss.html" class="isIn">Thảo luận</a></li>
+                    <li><a href="">Tài liệu</a></li>
+                    <li><a href="">Cá nhân</a></li>
+                    <li><a href="admin.html" style="display: none;">Quản trị</a></li>
+                    <li>
+                        <input type="button" value="Đăng Nhập" id="login-btn">
+                    </li>
+                    
+                    <li id="user">
+                        <p id="name-user">Trần Quốc Đạt</p>
+                        <div class="user-content">
+                            
+                            <div class="notification">
+                                <input type="button" value="Thông báo">
+                                <div class="pre-notification">
+                                    <div class="panel-title-row">
+                                        <strong>Thông báo</strong> 
+                                    </div>
+                                    <div class="detail-pre-notification">Chưa có thông báo nào</div>
+                                    <input type="button" class="view-all" value="Xem tất cả">
+                                </div>
+                            </div>
+                            
+                            <div class="profile">
+                                <input type="button" value="Hồ sơ">
+                                <div class="pre-profile">
+                                    <a href="#" id="profile-menu-btn">Chỉnh sửa hồ sơ</a>
+                                    <a href="#" id="change-password-btn">Đổi mật khẩu</a>
+                                </div>
+                            </div>
+                            
+                            <input type="button" id="logout-btn" value="Đăng xuất">
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section id="question-post">
+            <div>
+                <p>Cộng đồng học tập</p>
+                <h2>Thảo luận &amp; chia sẻ kiến thức</h2>
+                <p>Đặt câu hỏi, trao đổi lời giải và chia sẻ kinh nghiệm hữu ích</p>
+            </div>
+            
+            <input type="button" value="+ Tạo bài viết" id="question-btn">
+        </section>
+        
+        <section id="question-post-box">
+            <div class="title-question-post-box">
+                <div>
+                    <h2>Tạo bài thảo luận</h2>
+                    <p>Mô tả rõ vấn đề của bạn để mọi người dễ dàng hỗ trợ.</p>
+                </div>
+                <input type="button" value="X" class="close-btn">
+            </div>
+            <form>
+                <div class="form-group">
+                    <label for="title">Tiêu đề</label>
+                    <input type="text" id="title" placeholder="VD: Flexbox hoạt động như thế nào?" minlength="5" maxlength="100" required>
+                </div>
+                <div class="form-group">
+                    <label for="Tag">Chủ đề chính</label>
+                    <select id="Tag">
+                        <option value="">Thông tin chung</option>
+                        <option value="">HTML / CSS</option>
+                        <option value="">JavaScript</option>
+                        <option value="">Cơ sở dữ liệu</option>
+                        <option value="">Thuật toán</option>
+                        <option value="">UI / UX</option>
+                        <option value="">Khác</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="showTo">Phạm vi hiển thị</label>
+                    <select id="showTo">
+                        <option value="public">Công khai (Mọi người)</option>
+                        <option value="friend">Chỉ bạn bè</option>
+                        <option value="only-me">Chỉ mình tôi</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="content">Nội dung</label>
+                    <textarea id="content" rows="4" placeholder="Mô tả chi tiết câu hỏi hoặc nội dung muốn chia sẻ..." minlength="10" maxlength="2000" required></textarea>
+                </div>
+                <div class="form-actions">
+                    <button id="submitPost" class="primary-btn">Gửi bài chờ duyệt</button>
+                    <button class="filter-btn" type="button">Hủy</button>
+                </div>
+            </form>
+        </section>
+
+        <section id="question-filter">
+            <div>
+                <input type="button" value="Tất cả">
+                <input type="button" value="Tương tác nhiều nhất" class="filter-btn">
+            </div>
+            
+            <input type="text" placeholder="Tìm kiếm bài thảo luận...">
+        </section>
+        
+        <section id="question-content">
+        </section>
+    </main>
+</body>
+</html>
