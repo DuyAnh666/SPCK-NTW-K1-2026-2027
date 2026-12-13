@@ -3,19 +3,19 @@
 Mở `index.html` để xem giao diện. Tương đương có file `Learning2ne1_DEMO_MO_TRUC_TIEP.html` chạy độc lập, không cần cài thư viện.
 
 ## Tài khoản demo
-- Admin: `admin` / `admin123` (email `admin@demo.local`)
-- User 1: `minh` / `123456` (email `minh@demo.local`)
-- User 2: `lan` / `123456` (email `lan@demo.local`)
+- Admin: `admin` / `admin123`
+- User 1: `minh` / `123456`
+- User 2: `lan` / `123456`
 - Khách: không cần đăng nhập.
 
 ## Chức năng
-- Đăng ký, đăng nhập, biến tạm `A` (gồm `maNguoiDung`, `vaiTro`), đăng xuất; tài khoản ở trạng thái 0/1/2.
+- Đăng ký, đăng nhập (kèm validate form), biến tạm `A` (gồm `maNguoiDung`, `vaiTro`), xác thực quyền, đăng xuất; tài khoản ở trạng thái `0` (bình thường) / `1` (bị Admin khóa).
 - Khách chỉ xem bài viết/tài liệu Public đã duyệt. User xem bài phù hợp Public/Friends/Only Me.
 - Đăng bài, sửa bài, đổi phạm vi, xóa bài; nội dung mới/sửa cần Admin duyệt.
 - Like/Dislike: nhấn lần nữa để hủy; đổi từ Like sang Dislike và ngược lại.
-- Bình luận, trả lời, sửa, xóa bình luận; giữ chuỗi trả lời bên dưới bình luận đã xóa.
+- Bình luận 2 cấp (bình luận gốc & trả lời), đính kèm ảnh/video, xóa mềm bình luận giữ nguyên câu trả lời con.
 - Tìm bạn, gửi lời mời, chấp nhận/từ chối, hủy kết bạn.
-- Tìm kiếm/lọc, tài liệu, lưu nội dung, hồ sơ, các thống kê.
+- Tìm kiếm/lọc, tài liệu, lưu nội dung, hồ sơ, bảng thống kê chủ đề (`<table>`).
 - Admin duyệt/yêu cầu sửa/loại bỏ bài viết/tài liệu, xử lý báo cáo, khóa/mở tài khoản.
 
 ## Kịch bản nhanh

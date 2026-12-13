@@ -31,20 +31,10 @@ let currentResourceVisibility = 'all';
 let currentResourceSort = 'newest';
 let editingResourceId = null;
 
-const MAX_NOTIFICATIONS_PER_USER = 50;
 let lastGeneratedId = Date.now() * 1000;
 
-// --- UI FEEDBACK: TOASTS & REUSABLE DIALOG ---
+// --- UI FEEDBACK: TOASTS & MODAL ---
 const toastRegion = document.getElementById('toast-region');
-const appDialog = document.getElementById('app-dialog');
-const appDialogTitle = document.getElementById('app-dialog-title');
-const appDialogMessage = document.getElementById('app-dialog-message');
-const appDialogFields = document.getElementById('app-dialog-fields');
-const appDialogForm = document.getElementById('app-dialog-form');
-const appDialogError = document.getElementById('app-dialog-error');
-const appDialogConfirm = document.getElementById('app-dialog-confirm');
-const appDialogCancel = document.getElementById('app-dialog-cancel');
-let resolveAppDialog = null;
 
 function showToast(message, type = 'info') {
     if (!toastRegion) return;
@@ -68,108 +58,17 @@ function openContentModal(title, html) {
 }
 window.closeContentModal = () => { document.getElementById('content-modal').style.display = 'none'; };
 document.getElementById('content-modal').addEventListener('click', event => { if (event.target.id === 'content-modal') window.closeContentModal(); });
-
-// Existing validation calls stay concise while all messages use the new toast UI.
-window.alert = message => showToast(message, 'info');
-
-function closeAppDialog(result = null) {
-    if (!resolveAppDialog) return;
-    const resolve = resolveAppDialog;
-    resolveAppDialog = null;
-    appDialog.style.display = 'none';
-    appDialogFields.innerHTML = '';
-    appDialogError.textContent = '';
-    resolve(result);
-}
-
-function showAppDialog({ title, message = '', fields = [], confirmLabel = 'Tiếp tục', cancelLabel = 'Hủy', tone = 'default' }) {
-    if (resolveAppDialog) closeAppDialog(null);
-    appDialogTitle.textContent = title;
-    appDialogMessage.textContent = message;
-    appDialogMessage.style.display = message ? 'block' : 'none';
-    appDialogFields.innerHTML = '';
-    appDialogError.textContent = '';
-    appDialog.dataset.tone = tone;
-    appDialogConfirm.textContent = confirmLabel;
-    appDialogCancel.textContent = cancelLabel || '';
-    appDialogCancel.style.display = cancelLabel ? 'inline-flex' : 'none';
-
-    fields.forEach(field => {
-        const group = document.createElement('div');
-        group.className = 'form-group dialog-field';
-        const label = document.createElement('label');
-        label.htmlFor = `dialog-field-${field.name}`;
-        label.textContent = field.label;
-        let input;
-        if (field.type === 'select') {
-            input = document.createElement('select');
-            (field.options || []).forEach(optionData => {
-                const option = document.createElement('option');
-                option.value = typeof optionData === 'string' ? optionData : optionData.value;
-                option.textContent = typeof optionData === 'string' ? optionData : optionData.label;
-                input.appendChild(option);
-            });
-        } else {
-            input = field.multiline ? document.createElement('textarea') : document.createElement('input');
-        }
-        input.id = `dialog-field-${field.name}`;
-        input.name = field.name;
-        input.value = field.value || '';
-        input.placeholder = field.placeholder || '';
-        if (field.type !== 'select') input.maxLength = field.maxLength || 1000;
-        if (field.multiline) input.rows = field.rows || 4;
-        else if (field.type !== 'select') input.type = field.type || 'text';
-        if (field.autocomplete) input.autocomplete = field.autocomplete;
-        if (field.required) input.required = true;
-        group.append(label, input);
-        appDialogFields.appendChild(group);
-    });
-
-    appDialog.style.display = 'flex';
-    setTimeout(() => appDialogFields.querySelector('input, textarea, select')?.focus(), 0);
-    return new Promise(resolve => { resolveAppDialog = resolve; });
-}
-
-async function askConfirmation(title, message, confirmLabel = 'Xác nhận', tone = 'danger') {
-    const result = await showAppDialog({ title, message, confirmLabel, tone });
-    return result !== null;
-}
-
-async function askText(title, message, label, value = '', options = {}) {
-    const result = await showAppDialog({
-        title, message, confirmLabel: options.confirmLabel || 'Lưu', tone: options.tone || 'default',
-        fields: [{ name: 'value', label, value, multiline: options.multiline, rows: options.rows, maxLength: options.maxLength || 1000, required: options.required !== false }]
-    });
-    return result ? result.value : null;
-}
-
-async function askFields(title, message, fields, confirmLabel = 'Lưu') {
-    return showAppDialog({ title, message, fields, confirmLabel });
-}
-
-appDialogForm.addEventListener('submit', event => {
-    event.preventDefault();
-    const values = Object.fromEntries(new FormData(appDialogForm).entries());
-    if ([...appDialogFields.querySelectorAll('[required]')].some(input => !input.value.trim())) {
-        appDialogError.textContent = 'Vui lòng điền đầy đủ các trường bắt buộc.';
-        return;
-    }
-    closeAppDialog(values);
-});
-appDialogCancel.addEventListener('click', () => closeAppDialog(null));
-document.getElementById('app-dialog-close').addEventListener('click', () => closeAppDialog(null));
-appDialog.addEventListener('click', event => { if (event.target === appDialog) closeAppDialog(null); });
 document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && appDialog.style.display === 'flex') closeAppDialog(null);
+    if (event.key === 'Escape' && document.getElementById('content-modal').style.display === 'flex') window.closeContentModal();
 });
+
+window.alert = message => showToast(message, 'info');
 
 function createId() {
     const candidate = Date.now() * 1000 + Math.floor(Math.random() * 1000);
     lastGeneratedId = Math.max(lastGeneratedId + 1, candidate);
     return lastGeneratedId;
 }
-
-const DEFAULT_BOOKMARK_FOLDER = 'Đã lưu';
 
 const defaultPosts = [
     { 
@@ -181,7 +80,6 @@ const defaultPosts = [
         status: "solved", 
         reactions: {},
         reports: {},
-        contentVersion: 1,
         acceptedReplyId: null,
         createdAt: Date.now(),
         replies: [],
@@ -196,33 +94,31 @@ function normalizeReactions(reactions) {
     return Object.fromEntries(Object.entries(reactions).filter(([, value]) => value === 1 || value === -1));
 }
 
-function normalizeReports(reports, contentVersion = 1) {
+function normalizeReports(reports) {
     if (!reports || Array.isArray(reports) || typeof reports !== 'object') return {};
     return Object.fromEntries(Object.entries(reports).filter(([, report]) => {
         return report && typeof report.reason === 'string' && Number.isFinite(report.timestamp);
     }).map(([username, report]) => [username, {
         reason: report.reason.slice(0, 200),
         timestamp: report.timestamp,
-        contentVersion: Number.isFinite(report.contentVersion) ? report.contentVersion : contentVersion,
         resolved: report.resolved === true
     }]));
 }
 
-function migrateReply(reply) {
+function migrateReply(reply, isSub = false) {
     if (!reply || Array.isArray(reply) || typeof reply !== 'object') return null;
     const allowedModerationStatuses = ['visible', 'pending', 'hidden', 'changes-requested', 'removed'];
     const migratedReply = {
         ...reply,
         reactions: normalizeReactions(reply.reactions),
-        contentVersion: Number.isFinite(reply.contentVersion) ? reply.contentVersion : 1,
-        reports: normalizeReports(reply.reports, Number.isFinite(reply.contentVersion) ? reply.contentVersion : 1),
-        editedAt: Number.isFinite(reply.editedAt) ? reply.editedAt : null,
+        reports: normalizeReports(reply.reports),
         moderationStatus: allowedModerationStatuses.includes(reply.moderationStatus) ? reply.moderationStatus : 'visible',
         hiddenReason: reply.hiddenReason || null,
         media: typeof reply.media === 'string' && isValidHttpUrl(reply.media) ? reply.media : null,
         deleted: reply.deleted === true,
-        subReplies: Array.isArray(reply.subReplies) ? reply.subReplies.map(migrateReply).filter(Boolean) : []
+        subReplies: isSub ? [] : (Array.isArray(reply.subReplies) ? reply.subReplies.map(sub => migrateReply(sub, true)).filter(Boolean) : [])
     };
+    delete migratedReply.contentVersion;
     evaluateModeration(migratedReply, 'reply');
     return migratedReply;
 }
@@ -239,16 +135,16 @@ function migratePost(post) {
         ...post,
         tags: Array.isArray(post.tags) ? post.tags.slice(0, 1).map(normalizeTag).filter(Boolean) : [],
         suggestedTag: typeof post.suggestedTag === 'string' ? normalizeTag(post.suggestedTag).slice(0, 30) : null,
-        replies: Array.isArray(post.replies) ? post.replies.map(migrateReply) : [],
+        replies: Array.isArray(post.replies) ? post.replies.map(r => migrateReply(r, false)).filter(Boolean) : [],
         reactions: normalizeReactions(post.reactions && typeof post.reactions === 'object' ? post.reactions : legacyReactions),
-        contentVersion: Number.isFinite(post.contentVersion) ? post.contentVersion : 1,
-        reports: normalizeReports(post.reports, Number.isFinite(post.contentVersion) ? post.contentVersion : 1),
+        reports: normalizeReports(post.reports),
         acceptedReplyId: Number.isFinite(post.acceptedReplyId) ? post.acceptedReplyId : null,
         createdAt: Number.isFinite(post.createdAt) ? post.createdAt : (Number.isFinite(post.id) ? post.id : Date.now()),
         editedAt: Number.isFinite(post.editedAt) ? post.editedAt : null,
         moderationStatus: ['visible', 'pending', 'hidden', 'changes-requested', 'removed'].includes(post.moderationStatus) ? post.moderationStatus : 'visible',
         hiddenReason: post.hiddenReason || null
     };
+    delete migratedPost.contentVersion;
     evaluateModeration(migratedPost, 'post');
     return migratedPost;
 }
@@ -260,10 +156,10 @@ if (postsData.length === 0) postsData = defaultPosts.map(migratePost);
 // Bài viết mẫu đủ Public, Friends, Only Me và Chờ duyệt.
 if (localStorage.getItem(STORAGE_KEYS.posts) === null) {
     postsData = [
-        { id:11, title:'Chia sẻ cách học JavaScript cơ bản', content:'Bạn có thể bắt đầu từ biến, điều kiện if...else, vòng lặp và hàm. Hãy thử từng ví dụ nhỏ.', author:'minh', tags:['javascript'], status:'unsolved', reactions:{}, reports:{}, contentVersion:1, acceptedReplyId:null, createdAt:Date.now()-500000, replies:[], visibility:'public', moderationStatus:'visible', hiddenReason:null },
-        { id:12, title:'Nhóm bạn trao đổi HTML và CSS', content:'Bài viết dành cho bạn bè: cùng thảo luận cách xây dựng giao diện responsive.', author:'lan', tags:['html css'], status:'unsolved', reactions:{}, reports:{}, contentVersion:1, acceptedReplyId:null, createdAt:Date.now()-400000, replies:[], visibility:'friend', moderationStatus:'visible', hiddenReason:null },
-        { id:13, title:'Ghi chú học tập cá nhân', content:'Đây là nội dung Chỉ mình tôi. Chỉ chủ bài viết được phép xem khi đã được duyệt.', author:'minh', tags:['info'], status:'unsolved', reactions:{}, reports:{}, contentVersion:1, acceptedReplyId:null, createdAt:Date.now()-300000, replies:[], visibility:'only-me', moderationStatus:'visible', hiddenReason:null },
-        { id:14, title:'Bài đang chờ Quản trị viên kiểm duyệt', content:'Bài này chưa được duyệt nên không xuất hiện trong danh sách xem thông thường.', author:'lan', tags:['javascript'], status:'unsolved', reactions:{}, reports:{}, contentVersion:1, acceptedReplyId:null, createdAt:Date.now()-200000, replies:[], visibility:'public', moderationStatus:'pending', hiddenReason:null }
+        { id:11, title:'Chia sẻ cách học JavaScript cơ bản', content:'Bạn có thể bắt đầu từ biến, điều kiện if...else, vòng lặp và hàm. Hãy thử từng ví dụ nhỏ.', author:'minh', tags:['javascript'], status:'unsolved', reactions:{}, reports:{}, acceptedReplyId:null, createdAt:Date.now()-500000, replies:[], visibility:'public', moderationStatus:'visible', hiddenReason:null },
+        { id:12, title:'Nhóm bạn trao đổi HTML và CSS', content:'Bài viết dành cho bạn bè: cùng thảo luận cách xây dựng giao diện responsive.', author:'lan', tags:['html css'], status:'unsolved', reactions:{}, reports:{}, acceptedReplyId:null, createdAt:Date.now()-400000, replies:[], visibility:'friend', moderationStatus:'visible', hiddenReason:null },
+        { id:13, title:'Ghi chú học tập cá nhân', content:'Đây là nội dung Chỉ mình tôi. Chỉ chủ bài viết được phép xem khi đã được duyệt.', author:'minh', tags:['info'], status:'unsolved', reactions:{}, reports:{}, acceptedReplyId:null, createdAt:Date.now()-300000, replies:[], visibility:'only-me', moderationStatus:'visible', hiddenReason:null },
+        { id:14, title:'Bài đang chờ Quản trị viên kiểm duyệt', content:'Bài này chưa được duyệt nên không xuất hiện trong danh sách xem thông thường.', author:'lan', tags:['javascript'], status:'unsolved', reactions:{}, reports:{}, acceptedReplyId:null, createdAt:Date.now()-200000, replies:[], visibility:'public', moderationStatus:'pending', hiddenReason:null }
     ].map(migratePost);
 }
 
@@ -277,30 +173,24 @@ Object.entries(accountsData).forEach(([username, account]) => {
         return;
     }
     account.role = ['teacher', 'admin'].includes(account.role) ? 'admin' : 'user';
-    account.email = typeof account.email === 'string' ? account.email : '';
-    account.trangThai = [0,1,2].includes(account.trangThai) ? account.trangThai : 0;
+    delete account.email;
+    delete account.rejected;
+    delete account.notifications;
+    delete account.bookmarkFolders;
+    account.trangThai = (account.trangThai === 1 || account.trangThai === 2) ? 1 : 0;
     account.bio = typeof account.bio === 'string' ? account.bio.slice(0, 300) : '';
     if (!Array.isArray(account.friends)) account.friends = [];
     if (!Array.isArray(account.pending)) account.pending = [];
-    if (!Array.isArray(account.rejected)) account.rejected = [];
-    if (!Array.isArray(account.notifications)) account.notifications = [];
-    account.notifications = account.notifications.filter(item => item && Number.isFinite(item.id) && typeof item.message === 'string')
-        .slice(0, MAX_NOTIFICATIONS_PER_USER);
     if (!Array.isArray(account.bookmarks)) account.bookmarks = [];
     account.bookmarks = account.bookmarks.filter(item => item && ['post', 'resource'].includes(item.type) && Number.isFinite(item.id))
         .slice(0, 100)
         .map(item => ({
-            ...item,
+            key: getBookmarkKey(item.type, item.id, Number.isFinite(item.parentId) ? item.parentId : null),
+            type: item.type,
+            id: item.id,
             parentId: Number.isFinite(item.parentId) ? item.parentId : null,
-            folder: typeof item.folder === 'string' && item.folder !== 'Saved' ? item.folder.slice(0, 30) : DEFAULT_BOOKMARK_FOLDER,
-            key: getBookmarkKey(item.type, item.id, Number.isFinite(item.parentId) ? item.parentId : null)
+            createdAt: Number.isFinite(item.createdAt) ? item.createdAt : Date.now()
         }));
-    if (!Array.isArray(account.bookmarkFolders)) account.bookmarkFolders = [];
-    account.bookmarkFolders = [...new Set(account.bookmarkFolders.filter(folder => typeof folder === 'string' && folder.trim()).map(folder => {
-        const trimmed = folder.trim().slice(0, 30);
-        return trimmed === 'Saved' ? DEFAULT_BOOKMARK_FOLDER : trimmed;
-    }))].slice(0, 10);
-    if (account.bookmarkFolders.length === 0) account.bookmarkFolders = [DEFAULT_BOOKMARK_FOLDER];
 });
 
 const FIXED_TOPICS = [
@@ -317,14 +207,13 @@ reconcileTagData();
 
 // Tài khoản mẫu phục vụ trình diễn. Không dùng dữ liệu này cho ứng dụng thật.
 const taiKhoanMau = {
-    admin: { fullname:'Quản trị viên', email:'admin@demo.local', password:'admin123', role:'admin', trangThai:0 },
-    minh:  { fullname:'Nguyễn Văn Minh', email:'minh@demo.local', password:'123456', role:'user', trangThai:0 },
-    lan:   { fullname:'Trần Thị Lan', email:'lan@demo.local', password:'123456', role:'user', trangThai:0 }
+    admin: { fullname:'Quản trị viên', password:'admin123', role:'admin', trangThai:0 },
+    minh:  { fullname:'Nguyễn Văn Minh', password:'123456', role:'user', trangThai:0 },
+    lan:   { fullname:'Trần Thị Lan', password:'123456', role:'user', trangThai:0 }
 };
 for (const [ten, duLieuMau] of Object.entries(taiKhoanMau)) {
     if (!accountsData[ten]) accountsData[ten] = {
-        ...duLieuMau, bio:'Tài khoản minh họa', friends: [], pending: [], rejected: [],
-        notifications: [], bookmarks: [], bookmarkFolders:[DEFAULT_BOOKMARK_FOLDER]
+        ...duLieuMau, bio:'Tài khoản minh họa', friends: [], pending: [], bookmarks: []
     };
 }
 // Hai tài khoản mẫu là bạn bè để kiểm thử nội dung Friends.
@@ -360,11 +249,11 @@ function migrateResource(resource, index) {
         approvalStatus: ['pending', 'approved', 'rejected'].includes(resource.approvalStatus) ? resource.approvalStatus : 'approved',
         moderationStatus: ['visible', 'hidden', 'changes-requested', 'removed'].includes(resource.moderationStatus) ? resource.moderationStatus : 'visible',
         reactions: normalizeReactions(resource.reactions),
-        contentVersion: Number.isFinite(resource.contentVersion) ? resource.contentVersion : 1,
-        reports: normalizeReports(resource.reports, Number.isFinite(resource.contentVersion) ? resource.contentVersion : 1),
+        reports: normalizeReports(resource.reports),
         hiddenReason: resource.hiddenReason || null,
         rejectionReason: resource.rejectionReason || null
     };
+    delete migratedResource.contentVersion;
     evaluateModeration(migratedResource, 'resource');
     return migratedResource;
 }
@@ -382,15 +271,37 @@ try {
     console.warn('Could not persist migrated data because browser storage is full.', error);
 }
 
-const savedUser = sessionStorage.getItem(STORAGE_KEYS.session);
-if (savedUser && accountsData[savedUser] && accountsData[savedUser].trangThai === 0) {
-    currentUser = savedUser;
-    isLogin = 1;
-    A = { maNguoiDung: savedUser, vaiTro: accountsData[savedUser].role };
-    accountData = { username: savedUser, ...accountsData[savedUser] };
-} else {
+function xacThucPhien(capNhatGiaoDien = false) {
+    const savedUser = sessionStorage.getItem(STORAGE_KEYS.session);
+    const tk = savedUser && Object.prototype.hasOwnProperty.call(accountsData, savedUser)
+        ? accountsData[savedUser]
+        : null;
+
+    if (tk && tk.trangThai === 0) {
+        currentUser = savedUser;
+        isLogin = 1;
+        A = { maNguoiDung: savedUser, vaiTro: tk.role };
+        accountData = { username: savedUser, ...tk };
+        return true;
+    }
+
+    const daTungDangNhap = Boolean(savedUser || isLogin === 1);
+    const biKhoa = Boolean(tk && tk.trangThai === 1);
     sessionStorage.removeItem(STORAGE_KEYS.session);
+    currentUser = 'Guest';
+    isLogin = 0;
+    A = null;
+    accountData = {};
+
+    if (capNhatGiaoDien && daTungDangNhap) {
+        updateAuthUI();
+        if (biKhoa) alert('Tài khoản của bạn đã bị Quản trị viên khóa.');
+        switchTab('forum');
+    }
+    return false;
 }
+
+xacThucPhien(false);
 
 // --- 2. HELPER: SAVE DATA ---
 function saveToLocal() {
@@ -465,14 +376,6 @@ function getMediaHTML(url) {
     return `<br><a class="media-link" href="${safeUrl}" target="_blank" rel="noopener noreferrer">Mở tệp đính kèm ↗</a>`;
 }
 
-function getUrls(value = '') {
-    return [...String(value).matchAll(/https?:\/\/[^\s<>"]+/gi)].map(match => match[0]).sort();
-}
-
-function linksChanged(before = '', after = '') {
-    return JSON.stringify(getUrls(before)) !== JSON.stringify(getUrls(after));
-}
-
 function getUserRole(username = currentUser) {
     if (username === 'Guest' || !accountsData[username]) return 'guest';
     return accountsData[username].role || 'user';
@@ -483,7 +386,31 @@ function isPostOwner(post) {
 }
 
 function isTeacher(username = currentUser) {
-    return getUserRole(username) === 'admin';
+    if (!username || username === 'Guest') return false;
+    const tk = accountsData[username];
+    if (!tk || tk.trangThai !== 0 || tk.role !== 'admin') return false;
+    if (username === currentUser) return isLogin === 1 && A !== null && A.maNguoiDung === username;
+    return true;
+}
+
+function yeuCauDangNhap(thongBao = 'Vui lòng đăng nhập để thực hiện thao tác này.') {
+    if (xacThucPhien(true) && isLogin === 1) return true;
+    alert(thongBao);
+    document.getElementById('login-btn')?.click();
+    return false;
+}
+
+function yeuCauAdmin(thongBao = 'Cần quyền Quản trị viên để truy cập mục này.') {
+    if (!xacThucPhien(true)) {
+        alert('Vui lòng đăng nhập bằng tài khoản Quản trị viên.');
+        document.getElementById('login-btn')?.click();
+        return false;
+    }
+    if (!isTeacher()) {
+        alert(thongBao);
+        return false;
+    }
+    return true;
 }
 
 function getContentOwner(content, type) {
@@ -579,53 +506,16 @@ function canAccessContent(content, type, parentId = null) {
     return content.moderationStatus === 'visible' && !content.deleted;
 }
 
-function addNotification(username, type, message, target = {}) {
-    const account = accountsData[username];
-    if (!account || username === currentUser) return;
-    if (!Array.isArray(account.notifications)) account.notifications = [];
-    account.notifications.unshift({
-        id: createId(),
-        type,
-        message: String(message).slice(0, 220),
-        target,
-        read: false,
-        createdAt: Date.now()
-    });
-    account.notifications = account.notifications.slice(0, MAX_NOTIFICATIONS_PER_USER);
-    saveAccounts();
-    updateNotificationBadge();
-}
-
-function notifyTeachers(type, message, target = {}) {
-    Object.entries(accountsData).forEach(([username, account]) => {
-        if (account.role === 'admin') addNotification(username, type, message, target);
-    });
-}
-
-function updateNotificationBadge() {
-    const navItem = document.getElementById('notification-nav-item');
-    const countElement = document.getElementById('notification-count');
-    if (!navItem || !countElement) return;
-    navItem.style.display = isLogin === 1 ? 'block' : 'none';
-    const unreadCount = isLogin === 1
-        ? (accountsData[currentUser]?.notifications || []).filter(item => !item.read).length
-        : 0;
-    countElement.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
-    countElement.style.display = unreadCount > 0 ? 'inline-block' : 'none';
-}
-
 function getReportCount(content) {
     return getActiveReports(content).length;
 }
 
 function getActiveReports(content) {
-    const version = content.contentVersion || 1;
-    return Object.values(content.reports || {}).filter(report => !report.resolved && report.contentVersion === version);
+    return Object.values(content.reports || {}).filter(report => !report.resolved);
 }
 
-function hasReportedCurrentVersion(content, username = currentUser) {
-    const report = content.reports?.[username];
-    return Boolean(report && report.contentVersion === (content.contentVersion || 1));
+function hasReported(content, username = currentUser) {
+    return Boolean(content.reports?.[username]);
 }
 
 function resolveReports(content) {
@@ -634,29 +524,28 @@ function resolveReports(content) {
 
 function renderReportButton(content, type, parentId = null) {
     if (isLogin === 0 || canManageContent(content, type) || content.moderationStatus === 'removed') return '';
-    const alreadyReported = hasReportedCurrentVersion(content);
+    const alreadyReported = hasReported(content);
     const myReport = content.reports?.[currentUser];
     const label = alreadyReported ? (myReport.resolved ? 'Đã xem xét báo cáo' : 'Đã báo cáo') : 'Báo cáo';
     return `<button class="filter-btn report-btn" ${alreadyReported ? 'disabled' : ''} onclick="reportContent('${type}', ${content.id}, ${parentId ?? 'null'})">${label}</button>`;
 }
 
-window.reportContent = async (type, id, parentId = null) => {
-    if (isLogin === 0) return alert('Vui lòng đăng nhập để báo cáo nội dung.');
+window.reportContent = (type, id, parentId = null) => {
+    if (!yeuCauDangNhap('Vui lòng đăng nhập để báo cáo nội dung.')) return;
     const content = getModeratedContent(type, id, parentId);
     if (!content || !canAccessContent(content, type, parentId)) return alert('Nội dung này hiện không khả dụng.');
     if (canManageContent(content, type)) return alert('Bạn không thể tự báo cáo nội dung của mình.');
     if (!content.reports || typeof content.reports !== 'object') content.reports = {};
-    if (hasReportedCurrentVersion(content)) return alert('Bạn đã báo cáo phiên bản nội dung này rồi.');
-    const reason = await askText('Báo cáo nội dung', 'Hãy cho Quản trị viên biết vấn đề cần xem xét. Báo cáo của bạn sẽ gắn với phiên bản hiện tại của nội dung.', 'Lý do báo cáo', '', { multiline: true, rows: 4, maxLength: 200, confirmLabel: 'Gửi báo cáo' });
-    if (!reason || reason.trim().length < 3) return showToast('Lý do báo cáo phải có ít nhất 3 ký tự.', 'error');
+    if (hasReported(content)) return alert('Bạn đã báo cáo nội dung này rồi.');
+    const reason = prompt('Nhập lý do báo cáo nội dung này (tối thiểu 3 ký tự):');
+    if (reason === null) return;
+    if (reason.trim().length < 3) return showToast('Lý do báo cáo phải có ít nhất 3 ký tự.', 'error');
     content.reports[currentUser] = {
         reason: reason.trim().slice(0, 200),
         timestamp: Date.now(),
-        contentVersion: content.contentVersion || 1,
         resolved: false
     };
     if (!saveModeratedContent(type)) return;
-    notifyTeachers('report', `${getAuthorName(currentUser)} đã báo cáo một ${getContentTypeLabel(type)}.`, { type, id, parentId });
     alert('Đã gửi báo cáo tới danh sách kiểm duyệt của Quản trị viên.');
 };
 
@@ -676,8 +565,8 @@ function renderBookmarkButton(type, id, parentId = null) {
     return `<button class="filter-btn" onclick="toggleBookmark('${type}', ${id}, ${parentId ?? 'null'})">${saved ? 'Đã lưu' : 'Lưu'}</button>`;
 }
 
-window.toggleBookmark = async (type, id, parentId = null) => {
-    if (isLogin === 0) return;
+window.toggleBookmark = (type, id, parentId = null) => {
+    if (!yeuCauDangNhap()) return;
     if (!['post', 'resource'].includes(type)) return alert('Chỉ có thể lưu Bài thảo luận và Tài liệu.');
     const account = accountsData[currentUser];
     if (!account) return;
@@ -686,15 +575,11 @@ window.toggleBookmark = async (type, id, parentId = null) => {
     const existingIndex = account.bookmarks.findIndex(item => item.key === key);
     if (existingIndex >= 0) {
         account.bookmarks.splice(existingIndex, 1);
+        showToast('Đã bỏ lưu nội dung.', 'info');
     } else {
         if (account.bookmarks.length >= 100) return alert('Bạn chỉ có thể lưu tối đa 100 mục.');
-        const result = await askFields('Lưu nội dung', 'Chọn thư mục để lưu mục này.', [{
-            name: 'folder', label: 'Thư mục', type: 'select', value: account.bookmarkFolders[0], options: account.bookmarkFolders, required: true
-        }], 'Lưu');
-        if (!result) return;
-        const folder = result.folder;
-        if (!account.bookmarkFolders.includes(folder)) return alert('Thư mục đã chọn không còn tồn tại.');
-        account.bookmarks.unshift({ key, type, id, parentId, folder, createdAt: Date.now() });
+        account.bookmarks.unshift({ key, type, id, parentId, createdAt: Date.now() });
+        showToast('Đã lưu nội dung vào trang Cá nhân.', 'info');
     }
     saveAccounts();
     renderPosts();
@@ -752,19 +637,6 @@ function reconcileLinkedData() {
         account.bio = typeof account.bio === 'string' ? account.bio.slice(0, 300) : '';
         account.friends = cleanUserList(account.friends, username);
         account.pending = cleanUserList(account.pending, username).filter(other => !account.friends.includes(other));
-        account.rejected = cleanUserList(account.rejected, username).filter(other => !account.friends.includes(other) && !account.pending.includes(other));
-        if (!account.bookmarkFolders.includes(DEFAULT_BOOKMARK_FOLDER)) account.bookmarkFolders.unshift(DEFAULT_BOOKMARK_FOLDER);
-        account.bookmarkFolders = account.bookmarkFolders.slice(0, 10);
-        const seenNotificationIds = new Set();
-        account.notifications = account.notifications.filter(notification => {
-            if (seenNotificationIds.has(notification.id)) return false;
-            seenNotificationIds.add(notification.id);
-            notification.type = typeof notification.type === 'string' ? notification.type : 'general';
-            notification.message = notification.message.slice(0, 220);
-            notification.read = notification.read === true;
-            notification.createdAt = Number.isFinite(notification.createdAt) ? notification.createdAt : Date.now();
-            return true;
-        });
     });
 
     Object.entries(accountsData).forEach(([username, account]) => {
@@ -787,11 +659,15 @@ function reconcileLinkedData() {
         content.reports = Object.fromEntries(Object.entries(content.reports || {})
             .filter(([username]) => usernames.has(username) && username !== owner));
     };
-    const reconcileReplies = replies => (Array.isArray(replies) ? replies : []).filter(reply => reply && reply.moderationStatus !== 'removed').map(reply => {
-        sanitizeFeedback(reply, reply.user);
-        reply.subReplies = reconcileReplies(reply.subReplies);
-        return reply;
-    });
+    const reconcileReplies = replies => (Array.isArray(replies) ? replies : [])
+        .filter(reply => reply && reply.moderationStatus !== 'removed')
+        .map(reply => {
+            sanitizeFeedback(reply, reply.user);
+            reply.subReplies = (Array.isArray(reply.subReplies) ? reply.subReplies : [])
+                .filter(sub => sub && sub.moderationStatus !== 'removed')
+                .map(sub => { sanitizeFeedback(sub, sub.user); sub.subReplies = []; return sub; });
+            return reply;
+        });
 
     postsData = postsData.filter(post => post.moderationStatus !== 'removed');
     postsData.forEach(post => {
@@ -802,7 +678,6 @@ function reconcileLinkedData() {
     resourcesData = resourcesData.filter(resource => resource.moderationStatus !== 'removed' && resource.approvalStatus !== 'rejected');
     resourcesData.forEach(resource => {
         sanitizeFeedback(resource, resource.owner);
-        // Giữ nguyên trạng thái duyệt của tài liệu, kể cả Only Me.
     });
 
     Object.values(accountsData).forEach(account => {
@@ -813,7 +688,6 @@ function reconcileLinkedData() {
                 : resourcesData.some(resource => resource.id === bookmark.id);
             if (!exists || seenBookmarks.has(bookmark.key)) return false;
             seenBookmarks.add(bookmark.key);
-            if (!account.bookmarkFolders.includes(bookmark.folder)) bookmark.folder = DEFAULT_BOOKMARK_FOLDER;
             return true;
         });
     });
@@ -832,6 +706,8 @@ const sections = {
 };
 
 window.switchSubTab = (group, tab) => {
+    if (group === 'moderation' && !yeuCauAdmin()) return;
+    if (group === 'dashboard' && !yeuCauDangNhap('Vui lòng đăng nhập để xem khu vực này.')) return;
     document.querySelectorAll(`[data-subtab-group="${group}"]`).forEach(button => {
         button.classList.toggle('active', button.dataset.subtab === tab);
     });
@@ -847,12 +723,8 @@ window.switchSubTab = (group, tab) => {
 };
 
 function switchTab(tabName) {
-    if (['dashboard', 'moderation', 'profile'].includes(tabName) && isLogin === 0) {
-        alert("Vui lòng đăng nhập để xem khu vực này.");
-        document.getElementById('login-btn').click();
-        return; 
-    }
-    if (tabName === 'moderation' && !isTeacher()) return alert('Cần quyền Quản trị viên để truy cập mục này.');
+    if (tabName === 'moderation' && !yeuCauAdmin()) return;
+    if (['dashboard', 'profile'].includes(tabName) && !yeuCauDangNhap('Vui lòng đăng nhập để xem khu vực này.')) return;
 
     if (tabName !== 'forum') {
         currentSearchKeyword = '';
@@ -905,34 +777,54 @@ function renderProfile(username = currentUser) {
     document.getElementById('profile-bio').textContent = account.bio || 'Chưa có thông tin giới thiệu.';
     document.getElementById('profile-stats').innerHTML = `<p><strong>${authoredPosts.length}</strong> bài thảo luận công khai</p><p><strong>${authoredResources.length}</strong> tài liệu đã chia sẻ</p><p><strong>${replyCount}</strong> bình luận</p>`;
     document.getElementById('edit-profile-btn').style.display = ownProfile ? 'inline-flex' : 'none';
-    document.getElementById('self-lock-btn').style.display = ownProfile && !isTeacher() ? 'inline-flex' : 'none';
     const activity = [...authoredPosts.map(post => ({ title: post.title, type: 'Bài thảo luận', date: post.createdAt })), ...authoredResources.map(resource => ({ title: resource.title, type: 'Tài liệu', date: resource.createdAt }))]
         .sort((a, b) => b.date - a.date).slice(0, 8);
     document.getElementById('profile-activity').innerHTML = activity.length ? `<ul>${activity.map(item => `<li><strong>${escapeHTML(item.type)}:</strong> ${escapeHTML(item.title)}</li>`).join('')}</ul>` : '<div class="empty-state">Chưa có hoạt động công khai nào.</div>';
 }
 
-function countRepliesByUser(replies, username) {
-    return replies.reduce((total, reply) => {
-        if (reply.moderationStatus !== 'visible') return total;
-        return total + (reply.user === username ? 1 : 0) + countRepliesByUser(reply.subReplies || [], username);
-    }, 0);
+function countRepliesByUser(replies = [], username) {
+    let total = 0;
+    for (const reply of replies) {
+        if (reply.moderationStatus === 'visible' && reply.user === username) total++;
+        for (const sub of reply.subReplies || []) {
+            if (sub.moderationStatus === 'visible' && sub.user === username) total++;
+        }
+    }
+    return total;
 }
 
-window.editOwnProfile = async () => {
+window.editOwnProfile = () => {
+    if (!yeuCauDangNhap()) return;
     const account = accountsData[currentUser];
     if (!account) return;
-    const values = await askFields('Chỉnh sửa hồ sơ', 'Cập nhật ngắn gọn thông tin công khai của bạn.', [
-        { name: 'fullname', label: 'Tên hiển thị', value: account.fullname, maxLength: 50, required: true },
-        { name: 'bio', label: 'Giới thiệu', value: account.bio || '', multiline: true, rows: 4, maxLength: 300 }
-    ], 'Lưu hồ sơ');
-    if (!values) return;
-    const fullname = values.fullname.trim();
-    if (fullname.length < 2 || fullname.length > 50) return alert('Tên hiển thị phải từ 2–50 ký tự.');
-    account.fullname = fullname;
-    account.bio = values.bio.trim().slice(0, 300);
-    accountData = { username: currentUser, ...account };
-    if (!saveAccounts()) return;
-    updateAuthUI(); renderProfile(currentUser); renderPosts(); renderResources();
+    openContentModal('Chỉnh sửa hồ sơ', `
+        <form id="edit-profile-form">
+            <div class="form-group">
+                <label for="edit-fullname">Tên hiển thị</label>
+                <input type="text" id="edit-fullname" value="${escapeHTML(account.fullname)}" minlength="2" maxlength="50" required>
+            </div>
+            <div class="form-group">
+                <label for="edit-bio">Giới thiệu</label>
+                <textarea id="edit-bio" rows="4" maxlength="300">${escapeHTML(account.bio || '')}</textarea>
+            </div>
+            <div class="dialog-actions">
+                <button type="button" class="filter-btn" onclick="closeContentModal()">Hủy</button>
+                <button type="submit" class="btn-primary">Lưu hồ sơ</button>
+            </div>
+        </form>
+    `);
+    document.getElementById('edit-profile-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const fullname = document.getElementById('edit-fullname').value.trim();
+        if (fullname.length < 2 || fullname.length > 50) return alert('Tên hiển thị phải từ 2–50 ký tự.');
+        account.fullname = fullname;
+        account.bio = document.getElementById('edit-bio').value.trim().slice(0, 300);
+        accountData = { username: currentUser, ...account };
+        if (!saveAccounts()) return;
+        closeContentModal();
+        updateAuthUI(); renderProfile(currentUser); renderPosts(); renderResources();
+        showToast('Đã cập nhật hồ sơ.', 'info');
+    });
 };
 
 window.viewProfile = username => {
@@ -969,47 +861,55 @@ document.getElementById('profile-menu-btn').addEventListener('click', event => {
 function closeAccountFlyouts() {
     const profileButton = document.getElementById('profile-parent-btn');
     const profileSubmenu = document.getElementById('profile-submenu');
-    const notificationButton = document.getElementById('notification-btn');
-    const notificationPopover = document.getElementById('notification-popover');
     if (profileSubmenu) profileSubmenu.hidden = true;
     if (profileButton) profileButton.setAttribute('aria-expanded', 'false');
-    if (notificationPopover) notificationPopover.hidden = true;
-    if (notificationButton) notificationButton.setAttribute('aria-expanded', 'false');
 }
 document.getElementById('profile-parent-btn').addEventListener('click', event => {
     event.preventDefault();
     const submenu = document.getElementById('profile-submenu');
     const isOpening = submenu.hidden;
-    document.getElementById('notification-popover').hidden = true;
-    document.getElementById('notification-btn').setAttribute('aria-expanded', 'false');
     submenu.hidden = !isOpening;
     event.currentTarget.setAttribute('aria-expanded', String(isOpening));
 });
-document.getElementById('change-password-btn').addEventListener('click', async event => {
+document.getElementById('change-password-btn').addEventListener('click', event => {
     event.preventDefault();
-    if (isLogin === 0) return;
+    if (!yeuCauDangNhap()) return;
     closeAccountFlyouts();
-    const values = await askFields('Đổi mật khẩu', 'Nhập mật khẩu hiện tại và mật khẩu mới từ 6–50 ký tự.', [
-        { name: 'current', label: 'Mật khẩu hiện tại', type: 'password', autocomplete: 'current-password', maxLength: 50, required: true },
-        { name: 'next', label: 'Mật khẩu mới', type: 'password', autocomplete: 'new-password', maxLength: 50, required: true },
-        { name: 'confirm', label: 'Xác nhận mật khẩu mới', type: 'password', autocomplete: 'new-password', maxLength: 50, required: true }
-    ], 'Đổi mật khẩu');
-    if (!values) return;
-    const account = accountsData[currentUser];
-    if (account.password !== values.current) return alert('Mật khẩu hiện tại không chính xác.');
-    if (values.next.trim().length < 6 || values.next.length > 50) return alert('Mật khẩu mới phải từ 6–50 ký tự và không được chỉ gồm khoảng trắng.');
-    if (values.next !== values.confirm) return alert('Mật khẩu mới xác nhận không khớp.');
-    account.password = values.next;
-    if (saveAccounts()) showToast('Đã đổi mật khẩu thành công.', 'info');
-});
-document.getElementById('notification-btn').addEventListener('click', () => {
-    const popover = document.getElementById('notification-popover');
-    const willOpen = popover.hidden;
-    document.getElementById('profile-submenu').hidden = true;
-    document.getElementById('profile-parent-btn').setAttribute('aria-expanded', 'false');
-    popover.hidden = !willOpen;
-    document.getElementById('notification-btn').setAttribute('aria-expanded', String(willOpen));
-    if (willOpen) renderNotificationPreview();
+    openContentModal('Đổi mật khẩu', `
+        <form id="change-pass-form">
+            <div class="form-group">
+                <label for="cp-current">Mật khẩu hiện tại</label>
+                <input type="password" id="cp-current" maxlength="50" autocomplete="current-password" required>
+            </div>
+            <div class="form-group">
+                <label for="cp-next">Mật khẩu mới (6–50 ký tự, không dấu cách)</label>
+                <input type="password" id="cp-next" maxlength="50" autocomplete="new-password" required>
+            </div>
+            <div class="form-group">
+                <label for="cp-confirm">Xác nhận mật khẩu mới</label>
+                <input type="password" id="cp-confirm" maxlength="50" autocomplete="new-password" required>
+            </div>
+            <div class="dialog-actions">
+                <button type="button" class="filter-btn" onclick="closeContentModal()">Hủy</button>
+                <button type="submit" class="btn-primary">Đổi mật khẩu</button>
+            </div>
+        </form>
+    `);
+    document.getElementById('change-pass-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const current = document.getElementById('cp-current').value;
+        const next = document.getElementById('cp-next').value;
+        const confirmPass = document.getElementById('cp-confirm').value;
+        const account = accountsData[currentUser];
+        if (account.password !== current) return alert('Mật khẩu hiện tại không chính xác.');
+        if (next.length < 6 || next.length > 50 || /\s/.test(next)) return alert('Mật khẩu mới phải từ 6–50 ký tự và không được chứa khoảng trắng.');
+        if (next !== confirmPass) return alert('Mật khẩu mới xác nhận không khớp.');
+        account.password = next;
+        if (saveAccounts()) {
+            closeContentModal();
+            showToast('Đã đổi mật khẩu thành công.', 'info');
+        }
+    });
 });
 
 window.togglePostForm = () => {
@@ -1052,7 +952,6 @@ function updateAuthUI() {
     }
     const moderationNav = document.getElementById('moderation-nav-item');
     if (moderationNav) moderationNav.style.display = isTeacher() ? 'block' : 'none';
-    updateNotificationBadge();
     for (const id of ['search-bar','resource-search','resource-category-filter','resource-visibility-filter','resource-sort']) {
         const input = document.getElementById(id);
         if (input) {
@@ -1069,24 +968,99 @@ function updateAuthUI() {
     }
 }
 
+function xoaLoiXacThuc() {
+    const loginErr = document.getElementById('login-error');
+    const regErr = document.getElementById('register-error');
+    if (loginErr) loginErr.textContent = '';
+    if (regErr) regErr.textContent = '';
+}
+
+function hienLoiXacThuc(loai, thongBao, fieldId) {
+    const el = document.getElementById(loai === 'login' ? 'login-error' : 'register-error');
+    if (el) el.textContent = thongBao;
+    if (fieldId) document.getElementById(fieldId)?.focus();
+    return false;
+}
+
+function kiemTraFormDangNhap() {
+    xoaLoiXacThuc();
+    const userInput = document.getElementById('login-username').value.trim().toLowerCase();
+    const passInput = document.getElementById('login-password').value;
+
+    if (!userInput) return hienLoiXacThuc('login', 'Vui lòng nhập tên đăng nhập.', 'login-username');
+    if (!passInput) return hienLoiXacThuc('login', 'Vui lòng nhập mật khẩu.', 'login-password');
+    if (!Object.prototype.hasOwnProperty.call(accountsData, userInput)) {
+        return hienLoiXacThuc('login', 'Tên đăng nhập hoặc mật khẩu không đúng.', 'login-username');
+    }
+
+    const userAccount = accountsData[userInput];
+    if (userAccount.password !== passInput) {
+        return hienLoiXacThuc('login', 'Tên đăng nhập hoặc mật khẩu không đúng.', 'login-password');
+    }
+    if (userAccount.trangThai === 1) {
+        return hienLoiXacThuc('login', 'Tài khoản của bạn đã bị Quản trị viên khóa, không thể đăng nhập.', 'login-username');
+    }
+
+    return { userInput, userAccount };
+}
+
+function kiemTraFormDangKy() {
+    xoaLoiXacThuc();
+    const user = document.getElementById('reg-username').value.trim().toLowerCase();
+    const full = document.getElementById('reg-fullname').value.trim();
+    const pass = document.getElementById('reg-password').value;
+    const confirm = document.getElementById('reg-confirm').value;
+
+    if (!user) return hienLoiXacThuc('register', 'Vui lòng nhập tên đăng nhập.', 'reg-username');
+    if (!/^[a-z0-9_]{3,20}$/.test(user)) {
+        return hienLoiXacThuc('register', 'Tên đăng nhập phải từ 3–20 ký tự, viết liền không dấu (chỉ gồm a–z, 0–9, _).', 'reg-username');
+    }
+    if (Object.prototype.hasOwnProperty.call(accountsData, user)) {
+        return hienLoiXacThuc('register', 'Tên đăng nhập này đã tồn tại.', 'reg-username');
+    }
+    if (!full) return hienLoiXacThuc('register', 'Vui lòng nhập họ và tên.', 'reg-fullname');
+    if (full.length < 2 || full.length > 50) {
+        return hienLoiXacThuc('register', 'Họ và tên phải từ 2–50 ký tự.', 'reg-fullname');
+    }
+    if (!pass) return hienLoiXacThuc('register', 'Vui lòng nhập mật khẩu.', 'reg-password');
+    if (pass.length < 6 || pass.length > 50 || /\s/.test(pass)) {
+        return hienLoiXacThuc('register', 'Mật khẩu phải từ 6–50 ký tự và không chứa khoảng trắng.', 'reg-password');
+    }
+    if (!confirm) return hienLoiXacThuc('register', 'Vui lòng nhập lại mật khẩu xác nhận.', 'reg-confirm');
+    if (pass !== confirm) {
+        return hienLoiXacThuc('register', 'Mật khẩu xác nhận không khớp.', 'reg-confirm');
+    }
+
+    return { user, full, pass };
+}
+
 document.getElementById('login-btn').addEventListener('click', () => {
+    xoaLoiXacThuc();
     modal.style.display = "flex";
     loginForm.style.display = "block";
     registerForm.style.display = "none";
+    document.getElementById('login-username')?.focus();
 });
 
-window.closeModal = () => { modal.style.display = "none"; };
+window.closeModal = () => {
+    xoaLoiXacThuc();
+    modal.style.display = "none";
+};
 
 document.getElementById('show-register-btn').addEventListener('click', (e) => {
     e.preventDefault();
+    xoaLoiXacThuc();
     loginForm.style.display = "none";
     registerForm.style.display = "block";
+    document.getElementById('reg-username')?.focus();
 });
 
 document.getElementById('show-login-btn').addEventListener('click', (e) => {
     e.preventDefault();
+    xoaLoiXacThuc();
     registerForm.style.display = "none";
     loginForm.style.display = "block";
+    document.getElementById('login-username')?.focus();
 });
 
 document.getElementById('logout-btn').addEventListener('click', (e) => {
@@ -1103,25 +1077,9 @@ document.getElementById('logout-btn').addEventListener('click', (e) => {
 });
 
 document.getElementById('perform-login-btn').addEventListener('click', () => {
-    const rawUserInput = document.getElementById('login-username').value.trim();
-    const passInput = document.getElementById('login-password').value;
-
-    if(!rawUserInput || !passInput.trim()) return alert("Vui lòng điền đầy đủ thông tin bắt buộc.");
-
-    const input = rawUserInput.toLowerCase();
-    const userInput = Object.prototype.hasOwnProperty.call(accountsData, input)
-        ? input
-        : Object.keys(accountsData).find(name => (accountsData[name].email || '').toLowerCase() === input);
-    if (!userInput || !Object.prototype.hasOwnProperty.call(accountsData, userInput)) return alert("Không tìm thấy tài khoản.");
-
-    const userAccount = accountsData[userInput];
-    if (userAccount.password !== passInput) return alert("Sai mật khẩu.");
-    if (userAccount.trangThai === 2) return alert('Tài khoản đã bị Quản trị viên khóa, không thể đăng nhập.');
-    // Trạng thái 1: Người dùng tự khóa; nhập đúng mật khẩu sẽ kích hoạt lại.
-    if (userAccount.trangThai === 1) {
-        userAccount.trangThai = 0;
-        if (!saveAccounts()) return alert('Không thể mở lại tài khoản.');
-    }
+    const ketQua = kiemTraFormDangNhap();
+    if (!ketQua) return;
+    const { userInput, userAccount } = ketQua;
 
     isLogin = 1;
     currentUser = userInput;
@@ -1129,7 +1087,7 @@ document.getElementById('perform-login-btn').addEventListener('click', () => {
     accountData = { username: userInput, ...userAccount };
     sessionStorage.setItem(STORAGE_KEYS.session, currentUser);
     updateAuthUI();
-    modal.style.display = "none";
+    closeModal();
     
     if(sections.dashboard.style.display === 'block') {
         renderDashboard();
@@ -1143,52 +1101,53 @@ document.getElementById('perform-login-btn').addEventListener('click', () => {
 });
 
 document.getElementById('perform-register-btn').addEventListener('click', () => {
-    const user = document.getElementById('reg-username').value.trim().toLowerCase();
-    const full = document.getElementById('reg-fullname').value.trim();
-    const email = document.getElementById('reg-email').value.trim().toLowerCase();
-    const pass = document.getElementById('reg-password').value;
-    const confirm = document.getElementById('reg-confirm').value;
-
-    if(!user || !email || !full || !pass || !confirm) return alert("Vui lòng nhập đủ thông tin bắt buộc.");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return alert('Email không đúng định dạng.');
-    if (Object.values(accountsData).some(account => account.email === email)) return alert('Email đã được sử dụng.');
-    if (!/^[a-z0-9_]{3,20}$/.test(user)) return alert("Tên đăng nhập phải từ 3–20 ký tự, chỉ gồm chữ cái không dấu, chữ số hoặc dấu gạch dưới (_).");
-    if (full.length < 2 || full.length > 50) return alert("Họ và tên phải từ 2–50 ký tự.");
-    if (pass.trim().length < 6 || pass.length > 50) return alert("Mật khẩu phải từ 6–50 ký tự và không được chỉ gồm khoảng trắng.");
-    if (Object.prototype.hasOwnProperty.call(accountsData, user)) return alert("Tên tài khoản này đã tồn tại.");
-    if (pass !== confirm) return alert("Mật khẩu xác nhận không khớp.");
+    const ketQua = kiemTraFormDangKy();
+    if (!ketQua) return;
+    const { user, full, pass } = ketQua;
 
     accountsData[user] = { 
         fullname: full, 
-        email,
         bio: '',
         password: pass,
         role: 'user',
         trangThai: 0,
         friends: [],       
         pending: [],       
-        rejected: [],
-        notifications: [],
-        bookmarks: [],
-        bookmarkFolders: [DEFAULT_BOOKMARK_FOLDER]
+        bookmarks: []
     };
     
     if (!saveAccounts()) return;
 
     alert("Đăng ký thành công! Vui lòng đăng nhập.");
+    xoaLoiXacThuc();
     registerForm.style.display = "none";
     loginForm.style.display = "block";
     
     document.getElementById('reg-username').value = "";
-    document.getElementById('reg-email').value = "";
     document.getElementById('reg-fullname').value = "";
     document.getElementById('reg-password').value = "";
     document.getElementById('reg-confirm').value = "";
+    document.getElementById('login-username').value = user;
+    document.getElementById('login-password')?.focus();
+});
+
+loginForm?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('perform-login-btn')?.click();
+    }
+});
+
+registerForm?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('perform-register-btn')?.click();
+    }
 });
 
 // --- 5. POST CREATION ---
 document.getElementById('submitPostBtn').addEventListener('click', () => {
-    if(isLogin === 0) return alert("Vui lòng đăng nhập để đăng bài.");
+    if (!yeuCauDangNhap("Vui lòng đăng nhập để đăng bài.")) return;
 
     const title = document.getElementById('postTitle').value.trim();
     const content = document.getElementById('postContent').value.trim();
@@ -1200,8 +1159,6 @@ document.getElementById('submitPostBtn').addEventListener('click', () => {
     if (!['public', 'friend', 'only-me'].includes(visibility)) return alert("Phạm vi hiển thị không hợp lệ.");
     if (!APPROVED_TAGS.includes(selectedTag)) return alert('Vui lòng chọn một chủ đề hợp lệ.');
 
-    const requiresLinkReview = visibility !== 'only-me' && getUrls(`${title} ${content}`).length > 0;
-
     const newPost = {
         id: createId(),
         title, 
@@ -1212,20 +1169,18 @@ document.getElementById('submitPostBtn').addEventListener('click', () => {
         status: 'unsolved',
         reactions: {},
         reports: {},
-        contentVersion: 1,
         acceptedReplyId: null,
         createdAt: Date.now(),
         editedAt: null,
         replies: [],
         visibility: visibility,
         moderationStatus: 'pending',
-        hiddenReason: requiresLinkReview ? 'new-link-review' : null,
-        rejectionReason: requiresLinkReview ? 'Bài viết mới có chứa liên kết cần kiểm duyệt.' : null
+        hiddenReason: null,
+        rejectionReason: null
     };
     postsData.unshift(newPost);
 
     if (!saveToLocal()) return renderPosts();
-    notifyTeachers('review', `${getAuthorName(currentUser)} vừa tạo bài chờ duyệt.`, { type: 'post', id: newPost.id });
     alert('Bài viết đã được gửi và đang chờ Quản trị viên duyệt.');
     renderPosts();
     
@@ -1235,35 +1190,16 @@ document.getElementById('submitPostBtn').addEventListener('click', () => {
     sections.form.style.display = 'none';
 });
 
-// --- HELPER: GET COMMENT STATISTICS ---
-function getCommentStats(replies) {
-    let stats = { total: 0, textOnly: 0, withMedia: 0 };
-    if (!replies) return stats;
-    
-    for (let r of replies) {
-        const restricted = ['hidden', 'changes-requested', 'removed'].includes(r.moderationStatus);
-        if (restricted || r.deleted) {
-            const nestedStats = getCommentStats(r.subReplies || []);
-            stats.total += nestedStats.total;
-            stats.textOnly += nestedStats.textOnly;
-            stats.withMedia += nestedStats.withMedia;
-            continue;
-        }
-        stats.total++;
-        if (r.media) {
-            stats.withMedia++;
-        } else {
-            stats.textOnly++;
-        }
-        
-        if (r.subReplies && r.subReplies.length > 0) {
-            let subStats = getCommentStats(r.subReplies);
-            stats.total += subStats.total;
-            stats.textOnly += subStats.textOnly;
-            stats.withMedia += subStats.withMedia;
+// --- HELPER: GET COMMENT STATISTICS (2 CẤP) ---
+function getCommentStats(replies = []) {
+    let total = 0;
+    for (const r of replies) {
+        if (!['hidden', 'changes-requested', 'removed'].includes(r.moderationStatus) && !r.deleted) total++;
+        for (const sub of r.subReplies || []) {
+            if (!['hidden', 'changes-requested', 'removed'].includes(sub.moderationStatus) && !sub.deleted) total++;
         }
     }
-    return stats;
+    return { total };
 }
 
 // Đếm tổng lượt tương tác (Thích + Không thích + Bình luận hiển thị).
@@ -1333,7 +1269,7 @@ function renderPosts() {
 
         const primaryTag = getPrimaryTag(post);
         const tagsHTML = `<span class="post-tag" data-tag="${escapeHTML(primaryTag)}" onclick="selectTag(this.dataset.tag)">#${escapeHTML(getTagLabel(primaryTag))}</span>`;
-        const repliesHTML = sortTopLevelReplies(post).map(reply => generateRecursiveReplyHTML(reply, post.id, 0)).join('');
+        const repliesHTML = sortTopLevelReplies(post).map(reply => renderReplyHTML(reply, post.id, false)).join('');
         const authorDisplayName = getAuthorName(post.author);
         const moderationBadge = getModerationBadgeHTML(post.moderationStatus);
         const postIsVisible = post.moderationStatus === 'visible';
@@ -1397,51 +1333,45 @@ function renderPosts() {
     });
 }
 
-function generateRecursiveReplyHTML(reply, postId, depth = 0) {
+function renderReplyHTML(reply, postId, isSub = false) {
     const canReviewReply = isTeacher() || canManageContent(reply, 'reply');
     if (['hidden', 'changes-requested', 'removed'].includes(reply.moderationStatus)) return '';
 
-    const nestedHTML = (reply.subReplies || []).map(sub => generateRecursiveReplyHTML(sub, postId, depth + 1)).join('');
-    
-    let mediaHTML = '';
-    mediaHTML = getMediaHTML(reply.media);
-
+    const subHTML = isSub ? '' : (reply.subReplies || []).map(sub => renderReplyHTML(sub, postId, true)).join('');
+    const mediaHTML = getMediaHTML(reply.media);
     const replyAuthorName = getAuthorName(reply.user);
     const moderationBadge = getModerationBadgeHTML(reply.moderationStatus);
-    const canReply = !reply.deleted && reply.moderationStatus === 'visible' && isLogin === 1;
+    const canReply = !isSub && !reply.deleted && reply.moderationStatus === 'visible' && isLogin === 1;
 
     return `
-        <div class="reply-comment" data-reply-id="${reply.id}" style="margin-left: ${reply.subReplies ? '0' : '20px'}">
+        <div class="reply-comment" data-reply-id="${reply.id}">
             <div class="reply-header-box">
                 <span class="reply-author">${escapeHTML(replyAuthorName)} ${getRoleBadgeHTML(reply.user)} ${moderationBadge}</span>
                 <span class="timestamp">${escapeHTML(reply.timestamp || '')}</span>
             </div>
             <div class="reply-content-box">
-                ${reply.deleted ? '<em class="deleted-reply">Bình luận đã được xóa</em>' : escapeHTML(reply.text || '')} ${reply.editedAt ? '<span class="edited-label">(đã chỉnh sửa)</span>' : ''}
+                ${reply.deleted ? '<em class="deleted-reply">Bình luận đã được xóa</em>' : escapeHTML(reply.text || '')}
                 ${reply.deleted ? '' : mediaHTML}
                 ${reply.rejectionReason && canReviewReply ? `<p class="content-hidden"><strong>Ghi chú Quản trị viên:</strong> ${escapeHTML(reply.rejectionReason)}</p>` : ''}
             </div>
             <div class="reply-actions">
                  ${canReply ? `<span class="reply-btn-text" onclick="toggleSubReplyBox(${reply.id})">Trả lời</span>` : ''}
-                 ${canManageContent(reply, 'reply') && !reply.deleted ? `<span class="reply-btn-text" onclick="editReply(${postId}, ${reply.id})">Sửa</span><span class="reply-btn-text danger-text" onclick="deleteReply(${postId}, ${reply.id})">Xóa</span>` : ''}
+                 ${canManageContent(reply, 'reply') && !reply.deleted ? `<span class="reply-btn-text danger-text" onclick="deleteReply(${postId}, ${reply.id})">Xóa</span>` : ''}
                  ${reply.deleted ? '' : renderReportButton(reply, 'reply', postId)}
             </div>
-            
-            <div class="sub-reply-input-area" id="sub-reply-box-${reply.id}" style="display:none;">
+            ${canReply ? `<div class="sub-reply-input-area" id="sub-reply-box-${reply.id}" style="display:none;">
                 <input type="text" id="sub-reply-input-${reply.id}" maxlength="1000" placeholder="Trả lời ${escapeHTML(replyAuthorName)}...">
                 <input type="url" id="sub-reply-media-${reply.id}" maxlength="500" placeholder="Liên kết ảnh/video (không bắt buộc)">
                 <button class="btn-primary btn-sm" onclick="addNestedReply(${postId}, ${reply.id})">Gửi</button>
-            </div>
-            <div class="sub-reply-container">
-                ${nestedHTML}
-            </div>
+            </div>` : ''}
+            ${subHTML ? `<div class="sub-reply-container">${subHTML}</div>` : ''}
         </div>
     `;
 }
 
-// --- 7. ACTIONS (ASYNC) ---
+// --- 7. ACTIONS ---
 window.reactToPost = (id, value) => {
-    if (isLogin === 0) return alert('Vui lòng đăng nhập để tương tác bài viết.');
+    if (!yeuCauDangNhap('Vui lòng đăng nhập để tương tác bài viết.')) return;
     if (value !== 1 && value !== -1) return;
     const post = postsData.find(item => item.id === id);
     if (!post || !canAccessPost(post)) return;
@@ -1455,8 +1385,8 @@ window.reactToPost = (id, value) => {
     renderPosts();
 };
 
-window.addReply = async (id) => {
-    if(isLogin === 0) return alert("Vui lòng đăng nhập để bình luận.");
+window.addReply = (id) => {
+    if (!yeuCauDangNhap('Vui lòng đăng nhập để bình luận.')) return;
     const post = postsData.find(item => item.id === id);
     if (!post || !canAccessPost(post)) return alert('Không có quyền bình luận bài này.');
     const input = document.getElementById(`reply-input-${id}`);
@@ -1464,135 +1394,126 @@ window.addReply = async (id) => {
     const text = input.value.trim();
 
     if (mediaUrl && !isValidHttpUrl(mediaUrl)) return alert('Liên kết tệp đính kèm phải bắt đầu bằng http:// hoặc https://.');
+    if (text.length > 1000) return alert('Bình luận không được vượt quá 1000 ký tự.');
+    if (!text && !mediaUrl) return;
 
-    if (text.length > 1000) return alert("Bình luận không được vượt quá 1000 ký tự.");
-    if(text || mediaUrl) {
-        if (!Array.isArray(post.replies)) post.replies = [];
-        const newReply = {
-            id: createId(), 
-            user: currentUser, 
-            text,
-            media: mediaUrl || null,
-            timestamp: new Date().toLocaleString('vi-VN'),
-            subReplies: [],
-            reactions: {},
-            reports: {},
-            contentVersion: 1,
-            editedAt: null,
-            moderationStatus: 'visible',
-            hiddenReason: null
-        };
-        post.replies.push(newReply);
-        if (!saveToLocal()) return renderPosts();
-        addNotification(post.author, 'reply', `${getAuthorName(currentUser)} đã bình luận vào bài thảo luận của bạn.`, { type: 'reply', id: newReply.id, parentId: post.id });
-        renderPosts();
-    }
+    if (!Array.isArray(post.replies)) post.replies = [];
+    post.replies.push({
+        id: createId(),
+        user: currentUser,
+        text,
+        media: mediaUrl || null,
+        timestamp: new Date().toLocaleString('vi-VN'),
+        subReplies: [],
+        reactions: {},
+        reports: {},
+        moderationStatus: 'visible',
+        hiddenReason: null
+    });
+    if (!saveToLocal()) return renderPosts();
+    renderPosts();
 };
 
-function findReplyById(replies, targetId) {
-    for (let r of replies) {
+function findReplyById(replies = [], targetId) {
+    for (const r of replies) {
         if (r.id === targetId) return r;
-        if (r.subReplies) {
-            const found = findReplyById(r.subReplies, targetId);
-            if (found) return found;
-        }
+        const sub = (r.subReplies || []).find(s => s.id === targetId);
+        if (sub) return sub;
     }
     return null;
 }
 
-function findParentPostId(replyId) {
-    const post = postsData.find(item => findReplyById(item.replies || [], replyId));
-    return post?.id ?? null;
-}
+window.addNestedReply = (postId, parentReplyId) => {
+    if (!yeuCauDangNhap('Vui lòng đăng nhập để trả lời.')) return;
 
-window.addNestedReply = async (postId, parentReplyId) => {
-    if(isLogin === 0) return alert("Vui lòng đăng nhập để trả lời.");
-    
     const input = document.getElementById(`sub-reply-input-${parentReplyId}`);
     const mediaUrl = document.getElementById(`sub-reply-media-${parentReplyId}`).value.trim();
     const text = input.value.trim();
 
     if (mediaUrl && !isValidHttpUrl(mediaUrl)) return alert('Liên kết tệp đính kèm phải bắt đầu bằng http:// hoặc https://.');
-
-    if (text.length > 1000) return alert("Bình luận không được vượt quá 1000 ký tự.");
-    if(!text && !mediaUrl) return;
+    if (text.length > 1000) return alert('Bình luận không được vượt quá 1000 ký tự.');
+    if (!text && !mediaUrl) return;
 
     const post = postsData.find(p => p.id === postId);
     if (!post || !canAccessPost(post)) return alert('Không có quyền trả lời bài này.');
-    const parentNode = findReplyById(post.replies, parentReplyId);
+    const parentNode = (post.replies || []).find(r => r.id === parentReplyId);
 
-    if (parentNode && parentNode.moderationStatus === 'visible') {
-        if (!parentNode.subReplies) parentNode.subReplies = [];
-        const newReply = {
+    if (parentNode && !parentNode.deleted && parentNode.moderationStatus === 'visible') {
+        if (!Array.isArray(parentNode.subReplies)) parentNode.subReplies = [];
+        parentNode.subReplies.push({
             id: createId(),
-            user: currentUser, 
+            user: currentUser,
             text,
             media: mediaUrl || null,
             timestamp: new Date().toLocaleString('vi-VN'),
             subReplies: [],
             reactions: {},
             reports: {},
-            contentVersion: 1,
-            editedAt: null,
             moderationStatus: 'visible',
             hiddenReason: null
-        };
-        parentNode.subReplies.push(newReply);
+        });
         if (!saveToLocal()) return renderPosts();
-        addNotification(parentNode.user, 'reply', `${getAuthorName(currentUser)} đã trả lời bình luận của bạn.`, { type: 'reply', id: newReply.id, parentId: post.id });
-        if (post.author !== parentNode.user) {
-            addNotification(post.author, 'reply', `${getAuthorName(currentUser)} đã thêm phản hồi trong bài thảo luận của bạn.`, { type: 'reply', id: newReply.id, parentId: post.id });
-        }
         renderPosts();
     }
 };
 
-window.editPost = async (id) => {
+window.editPost = (id) => {
     closeContentMenus();
+    if (!yeuCauDangNhap()) return;
     const post = postsData.find(item => item.id === id);
     if (!post || !isPostOwner(post) || post.moderationStatus === 'removed') return;
-    const values = await askFields('Sửa bài thảo luận', 'Cập nhật nội dung hoặc phạm vi hiển thị sẽ gửi lại bài để Quản trị viên duyệt.', [
-        { name: 'title', label: 'Tiêu đề', value: post.title, maxLength: 100, required: true },
-        { name: 'content', label: 'Nội dung mô tả', value: post.content, multiline: true, rows: 5, maxLength: 2000, required: true },
-        {
-            name: 'visibility',
-            label: 'Phạm vi hiển thị',
-            type: 'select',
-            value: post.visibility || 'public',
-            options: [
-                { value: 'public', label: 'Công khai (Mọi người)' },
-                { value: 'friend', label: 'Chỉ bạn bè' },
-                { value: 'only-me', label: 'Chỉ mình tôi' }
-            ],
-            required: true
-        }
-    ], 'Lưu thay đổi');
-    if (!values) return;
-    const cleanTitle = values.title.trim();
-    const cleanContent = values.content.trim();
-    const newVisibility = values.visibility;
-    if (cleanTitle.length < 5 || cleanTitle.length > 100) return alert('Tiêu đề phải từ 5–100 ký tự.');
-    if (cleanContent.length < 10 || cleanContent.length > 2000) return alert('Nội dung phải từ 10–2000 ký tự.');
-    if (!['public', 'friend', 'only-me'].includes(newVisibility)) return alert('Phạm vi hiển thị không hợp lệ.');
-    post.title = cleanTitle;
-    post.content = cleanContent;
-    post.visibility = newVisibility;
-    post.editedAt = Date.now();
-    post.contentVersion = (post.contentVersion || 1) + 1;
-    post.moderationStatus = 'pending';
-    post.hiddenReason = 'edited-content-review';
-    post.rejectionReason = linksChanged('', cleanContent) ? 'Nội dung vừa sửa có chứa liên kết cần kiểm duyệt.' : null;
-    if (!saveToLocal()) return renderPosts();
-    notifyTeachers('review', `${getAuthorName(currentUser)} đã sửa bài và đang chờ duyệt lại.`, { type: 'post', id: post.id });
-    alert('Đã lưu thay đổi và gửi bài vào danh sách chờ Quản trị viên duyệt.');
-    renderPosts();
-    if (sections.dashboard.style.display === 'block') renderDashboard();
+    openContentModal('Sửa bài thảo luận', `
+        <form id="edit-post-form">
+            <div class="form-group">
+                <label for="ep-title">Tiêu đề</label>
+                <input type="text" id="ep-title" value="${escapeHTML(post.title)}" minlength="5" maxlength="100" required>
+            </div>
+            <div class="form-group">
+                <label for="ep-content">Nội dung mô tả</label>
+                <textarea id="ep-content" rows="5" minlength="10" maxlength="2000" required>${escapeHTML(post.content)}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="ep-visibility">Phạm vi hiển thị</label>
+                <select id="ep-visibility">
+                    <option value="public" ${post.visibility === 'public' ? 'selected' : ''}>Công khai (Mọi người)</option>
+                    <option value="friend" ${post.visibility === 'friend' ? 'selected' : ''}>Chỉ bạn bè</option>
+                    <option value="only-me" ${post.visibility === 'only-me' ? 'selected' : ''}>Chỉ mình tôi</option>
+                </select>
+            </div>
+            <div class="dialog-actions">
+                <button type="button" class="filter-btn" onclick="closeContentModal()">Hủy</button>
+                <button type="submit" class="btn-primary">Lưu thay đổi</button>
+            </div>
+        </form>
+    `);
+    document.getElementById('edit-post-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const cleanTitle = document.getElementById('ep-title').value.trim();
+        const cleanContent = document.getElementById('ep-content').value.trim();
+        const newVisibility = document.getElementById('ep-visibility').value;
+        if (cleanTitle.length < 5 || cleanTitle.length > 100) return alert('Tiêu đề phải từ 5–100 ký tự.');
+        if (cleanContent.length < 10 || cleanContent.length > 2000) return alert('Nội dung phải từ 10–2000 ký tự.');
+        if (!['public', 'friend', 'only-me'].includes(newVisibility)) return alert('Phạm vi hiển thị không hợp lệ.');
+        post.title = cleanTitle;
+        post.content = cleanContent;
+        post.visibility = newVisibility;
+        post.editedAt = Date.now();
+        post.moderationStatus = 'pending';
+        post.hiddenReason = null;
+        post.rejectionReason = null;
+        if (!saveToLocal()) return renderPosts();
+        closeContentModal();
+        alert('Đã lưu thay đổi và gửi bài vào danh sách chờ Quản trị viên duyệt.');
+        renderPosts();
+        if (sections.dashboard.style.display === 'block') renderDashboard();
+    });
 };
 
-window.deletePost = async id => {
+window.deletePost = (id) => {
+    if (!yeuCauDangNhap()) return;
     const post = postsData.find(item => item.id === id);
     if (!post || !A || post.author !== A.maNguoiDung) return alert('Bạn không có quyền xóa bài viết.');
-    if (!await askConfirmation('Xóa bài viết?', 'Bài viết sẽ không còn hiển thị trong danh sách.', 'Xóa bài')) return;
+    if (!confirm('Xóa bài viết này? Bài viết sẽ không còn hiển thị trong danh sách.')) return;
     const before = postsData;
     postsData = postsData.filter(item => item.id !== id);
     if (!saveToLocal()) { postsData = before; return; }
@@ -1601,41 +1522,14 @@ window.deletePost = async id => {
     showToast('Đã xóa bài viết.', 'info');
 };
 
-window.editReply = async (postId, replyId) => {
-    const post = postsData.find(item => item.id === postId);
-    const reply = post ? findReplyById(post.replies || [], replyId) : null;
-    if (!reply || reply.deleted || !canManageContent(reply, 'reply') || reply.moderationStatus === 'removed') return;
-    const text = await askText('Sửa bình luận', 'Chỉnh sửa nội dung bình luận của bạn.', 'Bình luận', reply.text || '', { multiline: true, rows: 5, maxLength: 1000, confirmLabel: 'Lưu thay đổi', required: Boolean(reply.text) });
-    if (text === null) return;
-    const cleanText = text.trim();
-    if (!cleanText && !reply.media) return alert('Bình luận cần có nội dung văn bản hoặc tệp đính kèm.');
-    if (cleanText.length > 1000) return alert('Bình luận không được vượt quá 1000 ký tự.');
-    const requiresReview = linksChanged(reply.text || '', cleanText) ||
-        reply.moderationStatus === 'hidden' || reply.moderationStatus === 'changes-requested';
-    reply.text = cleanText;
-    reply.editedAt = Date.now();
-    reply.contentVersion = (reply.contentVersion || 1) + 1;
-    reply.reactions = {};
-    if (requiresReview) {
-        reply.moderationStatus = 'changes-requested';
-        reply.hiddenReason = 'edited-content-review';
-        reply.rejectionReason = linksChanged('', cleanText) ? 'Bình luận vừa sửa có chứa liên kết cần kiểm duyệt.' : reply.rejectionReason;
-    }
-    if (!saveToLocal()) return renderPosts();
-    if (requiresReview) {
-        notifyTeachers('review', `${getAuthorName(currentUser)} đã sửa một bình luận cần kiểm duyệt.`, { type: 'reply', id: reply.id, parentId: postId });
-        alert('Đã lưu thay đổi và gửi bình luận tới hàng chờ kiểm duyệt.');
-    }
-    renderPosts();
-};
-
-window.deleteReply = async (postId, replyId) => {
+window.deleteReply = (postId, replyId) => {
+    if (!yeuCauDangNhap()) return;
     const post = postsData.find(item => item.id === postId);
     const reply = post ? findReplyById(post.replies || [], replyId) : null;
     if (!A || !reply || reply.deleted || (reply.user !== A.maNguoiDung && !isTeacher())) {
         return alert('Không có quyền xóa bình luận này.');
     }
-    if (!await askConfirmation('Xóa bình luận?', 'Nội dung bình luận sẽ bị ẩn; các câu trả lời bên dưới vẫn được giữ.', 'Xóa bình luận')) return;
+    if (!confirm('Xóa bình luận này? Các câu trả lời bên dưới (nếu có) vẫn được giữ.')) return;
     reply.deleted = true;
     reply.text = '';
     reply.media = null;
@@ -1720,9 +1614,7 @@ window.sendFriendRequest = (requestedUsername = null) => {
     }
 
     targetData.pending.push(currentUser);
-    targetData.rejected = (targetData.rejected || []).filter(username => username !== currentUser);
     if (!saveAccounts()) return renderDashboard();
-    addNotification(targetUser, 'friend-request', `${getAuthorName(currentUser)} đã gửi cho bạn lời mời kết bạn.`, { type: 'dashboard' });
     alert("Đã gửi lời mời kết bạn!");
     document.getElementById('friendSearchInput').value = '';
     renderFriendSearchResults();
@@ -1762,24 +1654,18 @@ window.handleRequest = (requester, action) => {
         if (!myData.friends.includes(requester)) myData.friends.push(requester);
         if (!reqData.friends.includes(currentUser)) reqData.friends.push(currentUser);
         reqData.pending = (reqData.pending || []).filter(username => username !== currentUser);
-        myData.rejected = (myData.rejected || []).filter(username => username !== requester);
-        reqData.rejected = (reqData.rejected || []).filter(username => username !== currentUser);
-    } else if (action === 'decline' || action === 'ignore') {
-        if (!myData.rejected) myData.rejected = [];
-        if (!myData.rejected.includes(requester)) myData.rejected.push(requester);
     }
     
     if (!saveAccounts()) return renderDashboard();
     if (action === 'accept') {
-        addNotification(requester, 'friend-accepted', `${getAuthorName(currentUser)} đã chấp nhận lời mời kết bạn của bạn.`, { type: 'dashboard' });
         alert(`Bạn và ${getAuthorName(requester)} (@${requester}) đã trở thành bạn bè!`);
     }
     renderDashboard(); 
     renderFriendSearchResults();
 };
 
-window.removeFriend = async (friend) => {
-    if (!await askConfirmation('Hủy kết bạn?', `Xóa ${getAuthorName(friend)} (@${friend}) khỏi danh sách bạn bè của cả hai người?`, 'Hủy kết bạn')) return;
+window.removeFriend = (friend) => {
+    if (!confirm(`Xóa ${getAuthorName(friend)} (@${friend}) khỏi danh sách bạn bè của cả hai người?`)) return;
     const myData = accountsData[currentUser];
     const friendData = accountsData[friend];
     if (!myData || !friendData) return;
@@ -1788,30 +1674,6 @@ window.removeFriend = async (friend) => {
     if (!saveAccounts()) return renderDashboard();
     renderDashboard();
     renderPosts();
-};
-
-window.showQRCode = () => {
-    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=Learning2ne1_add_${currentUser}`;
-    showAppDialog({ title: 'Chia sẻ mã kết bạn', message: `Đây là mã kết bạn demo cho tài khoản ${currentUser}. Ở phiên bản đầy đủ, hình ảnh mã QR sẽ được hiển thị tại đây.\n\n${qrUrl}`, confirmLabel: 'Đóng', cancelLabel: null });
-};
-
-window.changeVisibility = (id, newVisibility) => {
-    const post = postsData.find(p => p.id === id);
-    if (post && isPostOwner(post) && ['public', 'friend', 'only-me'].includes(newVisibility)) {
-        const requiresLinkReview = post.visibility === 'only-me' && newVisibility !== 'only-me' && getUrls(`${post.title} ${post.content}`).length > 0;
-        post.visibility = newVisibility;
-        if (true) {
-            post.moderationStatus = 'pending';
-            post.hiddenReason = 'sharing-link-review';
-            post.rejectionReason = requiresLinkReview ? 'Bài viết được chia sẻ có chứa liên kết cần kiểm duyệt.' : 'Bài viết đã đổi phạm vi hiển thị và đang chờ Quản trị viên duyệt lại.';
-        }
-        if (!saveToLocal()) return renderPosts();
-        if (true) notifyTeachers('review', `${getAuthorName(currentUser)} đã thay đổi phạm vi hiển thị của một bài viết và đang chờ duyệt lại.`, { type: 'post', id: post.id });
-        renderPosts();
-        if (document.getElementById('dashboard-section').style.display === 'block') {
-            renderDashboard();
-        }
-    }
 };
 
 // --- 8. DASHBOARD & DATA ---
@@ -1859,131 +1721,19 @@ window.openSavedTarget = (type, id, parentId = null) => {
     });
 };
 
-function renderNotificationPreview() {
-    const container = document.getElementById('notification-preview');
-    if (!container) return;
-    const notifications = (accountsData[currentUser]?.notifications || []).slice(0, 4);
-    container.innerHTML = notifications.length ? notifications.map(item => `
-        <button class="notification-item ${item.read ? '' : 'unread'}" onclick="openNotification(${item.id})">
-            <span>${escapeHTML(item.message)}</span>
-            <small>${new Date(item.createdAt).toLocaleDateString('vi-VN')}</small>
-        </button>
-    `).join('') : '<div class="empty-state">Chưa có thông báo nào.</div>';
-}
-
-window.openNotification = id => {
-    const notification = (accountsData[currentUser]?.notifications || []).find(item => item.id === id);
-    if (!notification) return;
-    notification.read = true;
-    saveAccounts();
-    updateNotificationBadge();
-    closeAccountFlyouts();
-    const target = notification.target || { type: 'dashboard' };
-    if (isTeacher() && ['review', 'report', 'resource-review'].includes(notification.type)) {
-        switchTab('moderation');
-        switchSubTab('moderation', 'queue');
-        return;
-    }
-    if (['friend-request', 'friend-accepted'].includes(notification.type)) {
-        switchTab('dashboard');
-        switchSubTab('dashboard', 'friends');
-        return;
-    }
-    if (notification.type === 'moderation' && !canOpenSavedTarget(target)) {
-        switchTab('dashboard');
-        switchSubTab('dashboard', 'overview');
-        return;
-    }
-    openSavedTarget(target.type, target.id, target.parentId);
-};
-
-window.markAllNotificationsRead = () => {
-    (accountsData[currentUser]?.notifications || []).forEach(item => { item.read = true; });
-    saveAccounts();
-    updateNotificationBadge();
-    renderNotificationPreview();
-};
-
-window.openNotificationsModal = () => {
-    const notifications = accountsData[currentUser]?.notifications || [];
-    openContentModal('Tất cả thông báo', `
-        <div class="modal-toolbar"><select id="notification-modal-filter" onchange="renderNotificationsModalList()"><option value="all">Tất cả loại</option><option value="unread">Chưa đọc</option><option value="reply">Thảo luận &amp; bình luận</option><option value="resource-review">Tài liệu</option><option value="friend-request">Bạn bè</option><option value="moderation">Kiểm duyệt</option></select><select id="notification-modal-sort" onchange="renderNotificationsModalList()"><option value="newest">Mới nhất</option><option value="oldest">Cũ nhất</option></select><button class="filter-btn" onclick="markAllNotificationsRead();renderNotificationsModalList()">Đọc tất cả</button></div>
-        <div id="notification-modal-list"></div>`);
-    renderNotificationsModalList(notifications);
-};
-
-window.renderNotificationsModalList = () => {
-    const container = document.getElementById('notification-modal-list');
-    if (!container) return;
-    const filter = document.getElementById('notification-modal-filter')?.value || 'all';
-    const sort = document.getElementById('notification-modal-sort')?.value || 'newest';
-    let items = [...(accountsData[currentUser]?.notifications || [])];
-    if (filter === 'unread') items = items.filter(item => !item.read);
-    else if (filter === 'reply') items = items.filter(item => ['reply', 'accepted-answer'].includes(item.type));
-    else if (filter === 'resource-review') items = items.filter(item => item.type === 'resource-review');
-    else if (filter === 'friend-request') items = items.filter(item => ['friend-request', 'friend-accepted'].includes(item.type));
-    else if (filter !== 'all') items = items.filter(item => item.type === filter);
-    items.sort((a, b) => sort === 'oldest' ? a.createdAt - b.createdAt : b.createdAt - a.createdAt);
-    container.innerHTML = items.length ? items.map(item => `<button class="notification-item ${item.read ? '' : 'unread'}" onclick="openNotification(${item.id});closeContentModal()"><span>${escapeHTML(item.message)}</span><small>${new Date(item.createdAt).toLocaleString('vi-VN')}</small></button>`).join('') : '<div class="empty-state">Không có thông báo nào phù hợp với bộ lọc.</div>';
-};
-
-window.openSavedModal = () => {
-    openContentModal('Nội dung đã lưu', `<div class="modal-toolbar"><select id="saved-modal-type" onchange="renderSavedModalList()"><option value="all">Tất cả nội dung</option><option value="post">Bài thảo luận</option><option value="resource">Tài liệu</option></select><select id="saved-modal-folder" onchange="renderSavedModalList()"><option value="all">Tất cả thư mục</option>${(accountsData[currentUser]?.bookmarkFolders || []).map(folder => `<option value="${escapeHTML(folder)}">${escapeHTML(folder)}</option>`).join('')}</select><select id="saved-modal-sort" onchange="renderSavedModalList()"><option value="newest">Lưu mới nhất</option><option value="oldest">Lưu cũ nhất</option></select></div><div id="saved-modal-list"></div>`);
-    renderSavedModalList();
-};
-
-window.renderSavedModalList = () => {
-    const container = document.getElementById('saved-modal-list');
-    if (!container) return;
-    const type = document.getElementById('saved-modal-type').value;
-    const folder = document.getElementById('saved-modal-folder').value;
-    const sort = document.getElementById('saved-modal-sort').value;
-    let items = [...(accountsData[currentUser]?.bookmarks || [])].filter(item => (type === 'all' || item.type === type) && (folder === 'all' || item.folder === folder));
-    items.sort((a, b) => sort === 'oldest' ? a.createdAt - b.createdAt : b.createdAt - a.createdAt);
-    container.innerHTML = items.length ? items.map(item => `<div class="saved-modal-item"><button class="bookmark-open" onclick="openSavedTarget('${item.type}', ${item.id});closeContentModal()">[${item.type === 'post' ? 'Thảo luận' : 'Tài liệu'}] ${escapeHTML(getBookmarkLabel(item) || 'Nội dung không khả dụng')}</button><button class="filter-btn" onclick="removeBookmark('${item.key}');renderSavedModalList()">Bỏ lưu</button></div>`).join('') : '<div class="empty-state">Không có nội dung đã lưu nào phù hợp với bộ lọc.</div>';
-};
-
 function renderBookmarks() {
     const container = document.getElementById('bookmark-list');
     if (!container) return;
     const bookmarks = accountsData[currentUser]?.bookmarks || [];
-    const grouped = Object.groupBy ? Object.groupBy(bookmarks, item => item.folder || DEFAULT_BOOKMARK_FOLDER) : bookmarks.reduce((groups, item) => {
-        const folder = item.folder || DEFAULT_BOOKMARK_FOLDER;
-        (groups[folder] ||= []).push(item);
-        return groups;
-    }, {});
-    const configuredFolders = accountsData[currentUser]?.bookmarkFolders || [DEFAULT_BOOKMARK_FOLDER];
-    const folders = [...new Set([...configuredFolders, ...Object.keys(grouped)])];
-    container.innerHTML = folders.map(folder => {
-        const items = grouped[folder] || [];
-        return `
-        <section class="bookmark-folder">
-            <h4>${escapeHTML(folder)} (${items.length})</h4>
-            ${items.slice(0, 4).map(item => {
-                const label = getBookmarkLabel(item);
-                return `<div class="bookmark-item">
-                    <button class="bookmark-open" ${label ? `onclick="openSavedTarget('${item.type}', ${item.id}, ${item.parentId ?? 'null'})"` : 'disabled'}>${escapeHTML(label || 'Nội dung không còn khả dụng')}</button>
-                    <button class="filter-btn" onclick="removeBookmark('${item.key}')">Bỏ lưu</button>
-                </div>`;
-            }).join('')}
-            ${items.length ? '' : '<div class="empty-state">Thư mục này đang trống.</div>'}
-        </section>`;
-    }).join('');
+    container.innerHTML = bookmarks.length ? bookmarks.map(item => {
+        const label = getBookmarkLabel(item);
+        const typeText = item.type === 'post' ? 'Thảo luận' : 'Tài liệu';
+        return `<div class="bookmark-item">
+            <button class="bookmark-open" ${label ? `onclick="openSavedTarget('${item.type}', ${item.id}, ${item.parentId ?? 'null'})"` : 'disabled'}>[${typeText}] ${escapeHTML(label || 'Nội dung không còn khả dụng')}</button>
+            <button class="filter-btn" onclick="removeBookmark('${item.key}')">Bỏ lưu</button>
+        </div>`;
+    }).join('') : '<div class="empty-state">Bạn chưa lưu nội dung nào.</div>';
 }
-
-window.addBookmarkFolder = () => {
-    const account = accountsData[currentUser];
-    const input = document.getElementById('bookmark-folder-input');
-    if (!account || !input) return;
-    const folder = input.value.trim().slice(0, 30);
-    if (!folder) return alert('Vui lòng nhập tên thư mục.');
-    if (account.bookmarkFolders.some(existing => existing.toLowerCase() === folder.toLowerCase())) return alert('Thư mục này đã tồn tại.');
-    if (account.bookmarkFolders.length >= 10) return alert('Bạn chỉ có thể tạo tối đa 10 thư mục.');
-    account.bookmarkFolders.push(folder);
-    input.value = '';
-    saveAccounts();
-    renderBookmarks();
-};
 
 window.removeBookmark = key => {
     const account = accountsData[currentUser];
@@ -2013,13 +1763,8 @@ function renderDashboard() {
         return true;
     });
 
-    const countUserReplies = (replies = []) => replies.reduce((total, reply) => {
-        if (reply.moderationStatus !== 'visible') return total;
-        return total + (reply.user === currentUser ? 1 : 0) + countUserReplies(reply.subReplies || []);
-    }, 0);
-
     let repliesToOthersCount = othersVisiblePosts.reduce((total, post) => {
-        return total + countUserReplies(post.replies || []);
+        return total + countRepliesByUser(post.replies || [], currentUser);
     }, 0);
 
     const statPrivateEl = document.getElementById('stat-private-posts');
@@ -2037,7 +1782,7 @@ function renderDashboard() {
         ).join('') : '<li style="color:#888; font-size:0.9rem;">Chưa có bài viết riêng tư nào.</li>';
     }
 
-    const uniqueThreadsJoined = othersVisiblePosts.filter(post => countUserReplies(post.replies || []) > 0);
+    const uniqueThreadsJoined = othersVisiblePosts.filter(post => countRepliesByUser(post.replies || [], currentUser) > 0);
     const myContributionsList = document.getElementById('my-contributions-list');
     if (myContributionsList) {
         myContributionsList.innerHTML = uniqueThreadsJoined.length > 0 ? uniqueThreadsJoined.map(p => 
@@ -2045,8 +1790,8 @@ function renderDashboard() {
         ).join('') : '<li style="color:#888; font-size:0.9rem;">Bạn chưa tham gia thảo luận nào của người khác.</li>';
     }
     
-    renderGenericChart(myPrivatePosts, 'topicsChart');
-    renderGenericChart(othersVisiblePosts, 'personalChart'); 
+    renderTopicStatsTable(myPrivatePosts, 'topics-table');
+    renderTopicStatsTable(othersVisiblePosts, 'personal-table'); 
     
     const pendingList = document.getElementById('pending-requests-list');
     if (myData && myData.pending && myData.pending.length > 0) {
@@ -2114,7 +1859,7 @@ function saveModeratedContent(type) {
 }
 
 window.approveContent = (type, id, parentId = null) => {
-    if (!isTeacher()) return;
+    if (!yeuCauAdmin()) return;
     const content = getModeratedContent(type, id, parentId);
     if (!content || content.moderationStatus === 'removed' || content.approvalStatus === 'rejected') return;
     content.moderationStatus = 'visible';
@@ -2123,34 +1868,38 @@ window.approveContent = (type, id, parentId = null) => {
     resolveReports(content);
     if (type === 'resource') content.approvalStatus = 'approved';
     if (!saveModeratedContent(type)) return;
-    addNotification(getContentOwner(content, type), 'moderation', `${getContentTypeLabel(type, true)} của bạn đã được Quản trị viên duyệt.`, { type, id, parentId });
+    showToast('Đã duyệt nội dung.', 'info');
 };
 
-window.requestContentChanges = async (type, id, parentId = null) => {
-    if (!isTeacher()) return;
+window.requestContentChanges = (type, id, parentId = null) => {
+    if (!yeuCauAdmin()) return;
     const content = getModeratedContent(type, id, parentId);
     if (!content) return;
-    const reason = await askText('Yêu cầu chỉnh sửa', 'Giải thích rõ nội dung mà tác giả cần chỉnh sửa trước khi gửi duyệt lại.', 'Ghi chú của Quản trị viên', '', { multiline: true, rows: 4, maxLength: 300, confirmLabel: 'Gửi yêu cầu' });
+    const reason = prompt('Nhập ghi chú yêu cầu tác giả chỉnh sửa:');
     if (!reason || !reason.trim()) return;
     content.moderationStatus = 'changes-requested';
     content.hiddenReason = 'teacher-request';
     content.rejectionReason = reason.trim().slice(0, 300);
     if (type === 'resource') content.approvalStatus = 'pending';
     if (!saveModeratedContent(type)) return;
-    addNotification(getContentOwner(content, type), 'moderation', `Quản trị viên yêu cầu chỉnh sửa ${getContentTypeLabel(type)} của bạn: ${content.rejectionReason}`, { type, id, parentId });
+    showToast('Đã gửi yêu cầu chỉnh sửa.', 'info');
 };
 
-function removeReplyById(replies, id) {
-    const index = replies.findIndex(reply => reply.id === id);
+function removeReplyById(replies = [], id) {
+    const index = replies.findIndex(r => r.id === id);
     if (index >= 0) { replies.splice(index, 1); return true; }
-    return replies.some(reply => removeReplyById(reply.subReplies || [], id));
+    for (const r of replies) {
+        const subIdx = (r.subReplies || []).findIndex(s => s.id === id);
+        if (subIdx >= 0) { r.subReplies.splice(subIdx, 1); return true; }
+    }
+    return false;
 }
 
-window.removeModeratedContent = async (type, id, parentId = null) => {
-    if (!isTeacher()) return;
+window.removeModeratedContent = (type, id, parentId = null) => {
+    if (!yeuCauAdmin()) return;
     const content = getModeratedContent(type, id, parentId);
-    if (!content || !await askConfirmation(type === 'resource' ? 'Từ chối tài liệu?' : 'Gỡ bỏ nội dung?', type === 'resource' ? 'Tài liệu này sẽ bị từ chối và gỡ khỏi hệ thống.' : 'Nội dung này sẽ bị gỡ khỏi cộng đồng.', type === 'resource' ? 'Từ chối tài liệu' : 'Gỡ bỏ nội dung')) return;
-    const owner = getContentOwner(content, type);
+    const msg = type === 'resource' ? 'Từ chối và gỡ tài liệu này khỏi hệ thống?' : 'Gỡ bỏ nội dung này khỏi cộng đồng?';
+    if (!content || !confirm(msg)) return;
     if (type === 'resource') resourcesData = resourcesData.filter(resource => resource.id !== id);
     else if (type === 'post') postsData = postsData.filter(post => post.id !== id);
     else {
@@ -2158,15 +1907,16 @@ window.removeModeratedContent = async (type, id, parentId = null) => {
         if (post) removeReplyById(post.replies || [], id);
     }
     if (!saveModeratedContent(type)) return;
-    addNotification(owner, 'moderation', `${getContentTypeLabel(type, true)} của bạn đã bị Quản trị viên gỡ bỏ.`, { type: 'dashboard' });
+    showToast('Đã gỡ bỏ nội dung.', 'info');
 };
 
-window.dismissReports = async (type, id, parentId = null) => {
-    if (!isTeacher()) return;
+window.dismissReports = (type, id, parentId = null) => {
+    if (!yeuCauAdmin()) return;
     const content = getModeratedContent(type, id, parentId);
-    if (!content || getReportCount(content) === 0 || !await askConfirmation('Bỏ qua báo cáo?', 'Các báo cáo hiện tại sẽ được đánh dấu là đã xem xét và nội dung vẫn giữ nguyên.', 'Bỏ qua báo cáo', 'default')) return;
+    if (!content || getReportCount(content) === 0 || !confirm('Bỏ qua các báo cáo này và giữ nguyên nội dung?')) return;
     resolveReports(content);
     saveModeratedContent(type);
+    showToast('Đã bỏ qua báo cáo.', 'info');
 };
 
 function renderModerationQueue() {
@@ -2179,13 +1929,16 @@ function renderModerationQueue() {
         if (post.moderationStatus !== 'removed' && (['pending', 'hidden', 'changes-requested'].includes(post.moderationStatus) || getReportCount(post) > 0)) {
             queue.push({ type: 'post', content: post, parentId: null, title: post.title });
         }
-        const collectReplies = replies => replies.forEach(reply => {
+        for (const reply of post.replies || []) {
             if (reply.moderationStatus !== 'removed' && (['hidden', 'changes-requested'].includes(reply.moderationStatus) || getReportCount(reply) > 0)) {
                 queue.push({ type: 'reply', content: reply, parentId: post.id, title: reply.text || 'Bình luận đính kèm tệp' });
             }
-            collectReplies(reply.subReplies || []);
-        });
-        collectReplies(post.replies || []);
+            for (const sub of reply.subReplies || []) {
+                if (sub.moderationStatus !== 'removed' && (['hidden', 'changes-requested'].includes(sub.moderationStatus) || getReportCount(sub) > 0)) {
+                    queue.push({ type: 'reply', content: sub, parentId: post.id, title: sub.text || 'Bình luận đính kèm tệp' });
+                }
+            }
+        }
     });
 
     resourcesData.forEach(resource => {
@@ -2308,7 +2061,6 @@ window.saveResource = () => {
             approvalStatus,
             moderationStatus: 'visible',
             reactions: {},
-            contentVersion: (resource.contentVersion || 1) + 1,
             hiddenReason: null,
             rejectionReason: null,
             updatedAt: Date.now()
@@ -2325,7 +2077,6 @@ window.saveResource = () => {
             moderationStatus: 'visible',
             reactions: {},
             reports: {},
-            contentVersion: 1,
             hiddenReason: null,
             rejectionReason: null,
             user: accountData.fullname,
@@ -2333,11 +2084,7 @@ window.saveResource = () => {
             createdAt: Date.now()
         });
     }
-    const savedResourceId = editingResourceId ?? resourcesData[0].id;
     if (!saveResources()) return renderResources();
-    if (approvalStatus === 'pending') {
-        notifyTeachers('resource-review', `${getAuthorName(currentUser)} đã gửi một tài liệu chờ duyệt.`, { type: 'resource', id: savedResourceId });
-    }
     renderResources();
     if (isTeacher()) renderModerationQueue();
     document.getElementById('resource-form').style.display = 'none';
@@ -2361,28 +2108,15 @@ window.editResource = (id) => {
     document.getElementById('resource-form').scrollIntoView({ behavior: 'smooth' });
 };
 
-window.deleteResource = async (id) => {
+window.deleteResource = (id) => {
+    if (!yeuCauDangNhap()) return;
     const index = resourcesData.findIndex(item => item.id === id && item.owner === currentUser);
-    if (index < 0 || !await askConfirmation('Xóa tài liệu?', 'Thao tác này sẽ xóa tài liệu khỏi thư viện trên trình duyệt của bạn.', 'Xóa tài liệu')) return;
+    if (index < 0 || !confirm('Xóa tài liệu này khỏi thư viện?')) return;
     resourcesData.splice(index, 1);
     if (!saveResources()) return renderResources();
     renderResources();
     if (sections.dashboard.style.display === 'block') renderDashboard();
     if (isTeacher()) renderModerationQueue();
-};
-
-window.changeResourceVisibility = (id, visibility) => {
-    const resource = resourcesData.find(item => item.id === id);
-    if (!A || !resource || resource.owner !== A.maNguoiDung || !['public','friend','only-me'].includes(visibility)) return;
-    if (visibility === resource.visibility) return;
-    resource.visibility = visibility;
-    resource.approvalStatus = 'pending';
-    resource.moderationStatus = 'pending';
-    resource.hiddenReason = null;
-    resource.rejectionReason = null;
-    if (!saveResources()) return renderResources();
-    notifyTeachers('resource-review', `${getAuthorName(currentUser)} thay đổi phạm vi tài liệu và đang chờ duyệt lại.`, { type:'resource', id });
-    renderResources();
 };
 
 function canViewResource(resource) {
@@ -2408,12 +2142,9 @@ function renderResourceMenu(resource) {
     </div>`;
 }
 
-window.openResource = async (id) => {
+window.openResource = (id) => {
     const resource = resourcesData.find(item => item.id === id);
     if (!resource || !isValidHttpUrl(resource.link) || !canViewResource(resource)) return;
-    if ((resource.moderationStatus !== 'visible' || resource.approvalStatus !== 'approved') && !isTeacher() && resource.owner !== currentUser) return;
-    if ((resource.moderationStatus !== 'visible' || resource.approvalStatus !== 'approved') &&
-        !await askConfirmation('Mở liên kết chưa duyệt?', `Mở tên miền ${new URL(resource.link).hostname} để kiểm duyệt?`, 'Mở liên kết', 'default')) return;
     window.open(resource.link, '_blank', 'noopener,noreferrer');
 };
 
@@ -2481,136 +2212,32 @@ document.getElementById('resource-sort').addEventListener('change', event => {
     renderResources();
 });
 
-// --- 10. CHARTS (Dual Chart System) ---
-const chartInstances = {}; 
-
-function renderGenericChart(data = [], canvasId) {
-    const canvas = document.getElementById(canvasId);
-    if (!canvas) return;
-
-    // Khi không có Internet/Chart.js, biểu đồ vẫn được vẽ bằng Canvas thuần.
-    if (typeof Chart === 'undefined') {
-        const tagCounts = {};
-        data.forEach(post => {
-            const tag = getTagLabel(getPrimaryTag(post));
-            tagCounts[tag] = (tagCounts[tag] || 0) + 1;
-        });
-        const entries = Object.entries(tagCounts).sort((a,b) => b[1]-a[1]).slice(0,5);
-        const w = Math.max(220, canvas.parentElement?.clientWidth || 360);
-        const h = Math.max(180, canvas.parentElement?.clientHeight || 220);
-        const dpr = window.devicePixelRatio || 1;
-        canvas.style.width = '100%';
-        canvas.style.height = `${h}px`;
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
-        const ctx = canvas.getContext('2d');
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, w, h);
-        if (entries.length === 0) {
-            ctx.fillStyle = '#64748b';
-            ctx.font = '13px "Be Vietnam Pro", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('Chưa có dữ liệu thống kê', w / 2, h / 2);
-            return;
-        }
-        const colors = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6'];
-        const max = Math.max(1, ...entries.map(([, n]) => n));
-        const topPad = 28;
-        const bottomPad = 34;
-        const plotHeight = h - bottomPad;
-        const left = 16;
-        const right = 16;
-        const slot = (w - left - right) / entries.length;
-
-        ctx.strokeStyle = '#e2e8f0';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(left, plotHeight + 0.5);
-        ctx.lineTo(w - right, plotHeight + 0.5);
-        ctx.stroke();
-
-        ctx.textAlign = 'center';
-        entries.forEach(([name, n], i) => {
-            const bw = Math.min(48, slot * 0.5);
-            const bh = Math.max(6, (n / max) * (plotHeight - topPad));
-            const x = left + i * slot + (slot - bw) / 2;
-            const y = plotHeight - bh;
-            const r = Math.min(6, bw / 2, bh / 2);
-            ctx.fillStyle = colors[i % colors.length];
-            ctx.beginPath();
-            ctx.moveTo(x, plotHeight);
-            ctx.lineTo(x, y + r);
-            ctx.quadraticCurveTo(x, y, x + r, y);
-            ctx.lineTo(x + bw - r, y);
-            ctx.quadraticCurveTo(x + bw, y, x + bw, y + r);
-            ctx.lineTo(x + bw, plotHeight);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.fillStyle = '#0f172a';
-            ctx.font = '600 12px "Be Vietnam Pro", sans-serif';
-            ctx.fillText(String(n), x + bw / 2, Math.max(14, y - 8));
-
-            ctx.fillStyle = '#64748b';
-            ctx.font = '500 12px "Be Vietnam Pro", sans-serif';
-            ctx.fillText(name.length > 13 ? name.slice(0, 11) + '…' : name, x + bw / 2, plotHeight + 20);
-        });
+// --- 10. BẢNG THỐNG KÊ CHỦ ĐỀ (THAY BIỂU ĐỒ CANVAS) ---
+function renderTopicStatsTable(data = [], containerId) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    const counts = {};
+    data.forEach(post => {
+        const label = getTagLabel(getPrimaryTag(post));
+        counts[label] = (counts[label] || 0) + 1;
+    });
+    const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    if (entries.length === 0) {
+        container.innerHTML = '<div class="empty-state">Chưa có dữ liệu thống kê.</div>';
         return;
     }
-
-    const ctx = canvas.getContext('2d');
-
-    const tagCounts = {};
-    data.forEach(post => {
-        const primaryTag = getTagLabel(getPrimaryTag(post));
-        tagCounts[primaryTag] = (tagCounts[primaryTag] || 0) + 1;
-    });
-
-    const sortedTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
-    const labels = sortedTags.map(item => item[0]);
-    const chartData = sortedTags.map(item => item[1]);
-
-    if (chartInstances[canvasId]) {
-        chartInstances[canvasId].destroy();
-    }
-
-    const backgroundColors = [
-        '#4338ca', 
-        '#ea580c', 
-        '#0284c7',  
-        '#059669', 
-        '#7c3aed'  
-    ];
-
-    chartInstances[canvasId] = new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: labels,
-            datasets: [{
-                label: 'Chủ đề',
-                data: chartData,
-                backgroundColor: backgroundColors,
-                borderRadius: 4,
-                borderWidth: 0
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                y: { 
-                    beginAtZero: true, 
-                    ticks: { stepSize: 1 } 
-                },
-                x: {
-                    grid: { display: false }
-                }
-            },
-            plugins: {
-                legend: { display: false } 
-            }
-        }
-    });
+    const total = data.length || 1;
+    container.innerHTML = `<table class="stats-table">
+        <thead><tr><th>Chủ đề</th><th>Số bài</th><th>Tỷ lệ</th></tr></thead>
+        <tbody>${entries.map(([name, count]) => {
+            const pct = Math.round((count / total) * 100);
+            return `<tr>
+                <td>${escapeHTML(name)}</td>
+                <td><strong>${count}</strong></td>
+                <td><div class="stats-bar-wrap"><span class="stats-bar" style="width:${pct}%"></span><small>${pct}%</small></div></td>
+            </tr>`;
+        }).join('')}</tbody>
+    </table>`;
 }
 
 // --- ADMIN: QUẢN LÝ TÀI KHOẢN VÀ THỐNG KÊ CỘNG ĐỒNG ---
@@ -2620,11 +2247,14 @@ function renderAdminStats() {
     const soBaiDuyet = postsData.filter(p => p.moderationStatus === 'visible').length;
     const soChoDuyet = postsData.filter(p => p.moderationStatus === 'pending').length +
         resourcesData.filter(r => r.approvalStatus === 'pending').length;
-    function demBaoCaoBinhLuan(replies) {
-        return (replies || []).reduce((n, item) => n + getReportCount(item) + demBaoCaoBinhLuan(item.subReplies), 0);
+    let soBaoCaoBL = 0;
+    for (const post of postsData) {
+        for (const r of post.replies || []) {
+            soBaoCaoBL += getReportCount(r);
+            for (const sub of r.subReplies || []) soBaoCaoBL += getReportCount(sub);
+        }
     }
-    const soBaoCao = [...postsData, ...resourcesData].reduce((n, item) => n + getReportCount(item), 0)
-        + postsData.reduce((n,post) => n + demBaoCaoBinhLuan(post.replies),0);
+    const soBaoCao = [...postsData, ...resourcesData].reduce((n, item) => n + getReportCount(item), 0) + soBaoCaoBL;
     const soBinhLuan = postsData.reduce((n,p) => n + getCommentStats(p.replies || []).total, 0);
     const cards = [
         ['Tài khoản', Object.keys(accountsData).length], ['Bài đã duyệt', soBaiDuyet],
@@ -2637,36 +2267,29 @@ function renderAdminAccounts() {
     const box = document.getElementById('admin-account-list');
     if (!box || !isTeacher()) return;
     const keyword = (document.getElementById('admin-user-search')?.value || '').trim().toLowerCase();
-    const labels = { 0:'Đang hoạt động', 1:'Người dùng tự khóa', 2:'Quản trị viên đã khóa' };
+    const labels = { 0:'Bình thường', 1:'Bị Admin khóa' };
     const accounts = Object.entries(accountsData).filter(([name,account]) =>
         `${name} ${account.fullname}`.toLowerCase().includes(keyword));
     box.innerHTML = accounts.map(([name,account]) => {
         const canChange = name !== currentUser;
-        const action = account.trangThai === 2
+        const action = account.trangThai === 1
             ? `<button class="filter-btn" onclick="xuLyTaiKhoan('${name}',0)">Mở khóa</button>`
-            : `<button class="filter-btn danger-text" onclick="xuLyTaiKhoan('${name}',2)">Khóa</button>`;
+            : `<button class="filter-btn danger-text" onclick="xuLyTaiKhoan('${name}',1)">Khóa</button>`;
         return `<div class="account-row"><div><strong>${escapeHTML(account.fullname)}</strong>
             <small>@${escapeHTML(name)} · ${account.role === 'admin' ? 'Quản trị viên' : 'Thành viên'} · ${labels[account.trangThai] || 'Không rõ'}</small></div>
             ${canChange ? action : '<small>Tài khoản đang dùng</small>'}</div>`;
     }).join('') || '<div class="empty-state">Không tìm thấy tài khoản.</div>';
 }
-window.xuLyTaiKhoan = async (ten, trangThaiMoi) => {
-    if (!isTeacher() || !A || !accountsData[ten] || ten === A.maNguoiDung || ![0,2].includes(trangThaiMoi)) return;
-    const label = trangThaiMoi === 2 ? 'Khóa' : 'Mở khóa';
-    if (!await askConfirmation(`${label} tài khoản?`, `${label} tài khoản @${ten}?`, label)) return;
+window.xuLyTaiKhoan = (ten, trangThaiMoi) => {
+    if (!yeuCauAdmin()) return;
+    if (!A || !accountsData[ten] || ten === A.maNguoiDung || ![0,1].includes(trangThaiMoi)) return;
+    const label = trangThaiMoi === 1 ? 'Khóa' : 'Mở khóa';
+    if (!confirm(`${label} tài khoản @${ten}?`)) return;
     const old = accountsData[ten].trangThai;
     accountsData[ten].trangThai = trangThaiMoi;
     if (!saveAccounts()) { accountsData[ten].trangThai = old; return; }
     renderAdminAccounts();
     showToast(`Đã ${label.toLowerCase()} tài khoản @${ten}.`, 'info');
-};
-window.tuKhoaTaiKhoan = async () => {
-    if (!A || !accountsData[A.maNguoiDung]) return;
-    if (getUserRole(A.maNguoiDung) === 'admin') return alert('Quản trị viên không thể tự khóa tại chức năng này.');
-    if (!await askConfirmation('Tự khóa tài khoản?', 'Sau khi khóa sẽ trở về trạng thái Khách. Đăng nhập đúng mật khẩu để tự mở lại.', 'Tự khóa')) return;
-    accountsData[A.maNguoiDung].trangThai = 1;
-    if (!saveAccounts()) return;
-    document.getElementById('logout-btn').click();
 };
 document.getElementById('admin-user-search')?.addEventListener('input', renderAdminAccounts);
 

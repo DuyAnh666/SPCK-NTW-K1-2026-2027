@@ -37,14 +37,6 @@
                     <li class="dropdown" id="user-dropdown" style="display:none;">
                         <a href="#" class="dropbtn" id="display-fullname">Khách ▾</a>
                         <div class="dropdown-content">
-                            <d7iv id="notification-nav-item" class="dropdown-notification" style="display:none;">
-                                <button id="notification-btn" class="dropdown-menu-btn" aria-label="Mở thông báo" aria-expanded="false"><span>Thông báo</span><span id="notification-count">0</span></button>
-                                <div id="notification-popover" class="notification-popover" hidden>
-                                    <div class="panel-title-row"><strong>Thông báo</strong><button class="text-btn" onclick="markAllNotificationsRead()">Đọc tất cả</button></div>
-                                    <div id="notification-preview"></div>
-                                    <button class="text-btn notification-view-all" onclick="openNotificationsModal()">Xem tất cả</button>
-                                </div>
-                            </d7iv>
                             <div class="profile-menu-parent">
                                 <button type="button" id="profile-parent-btn" class="profile-parent-btn" aria-expanded="false"><span>Hồ sơ</span><span>›</span></button>
                                 <div id="profile-submenu" class="profile-submenu" hidden>
@@ -216,13 +208,13 @@
             </div>
 
             <div class="dashboard-grid dashboard-grid-charts">
-                <div class="dashboard-list chart-card">
-                    <h3>Chủ đề riêng tư</h3>
-                    <div class="chart-box"><canvas id="topicsChart"></canvas></div>
+                <div class="dashboard-list">
+                    <h3>Thống kê chủ đề riêng tư</h3>
+                    <div id="topics-table"></div>
                 </div>
-                <div class="dashboard-list chart-card">
-                    <h3>Chủ đề cộng đồng</h3>
-                    <div class="chart-box"><canvas id="personalChart"></canvas></div>
+                <div class="dashboard-list">
+                    <h3>Thống kê chủ đề cộng đồng</h3>
+                    <div id="personal-table"></div>
                 </div>
             </div>
 
@@ -247,9 +239,7 @@
             <div class="dashboard-list" id="bookmark-center">
                 <div class="panel-title-row">
                     <h3>Nội dung đã lưu</h3>
-                    <button class="text-btn" onclick="openSavedModal()">Xem tất cả</button>
                 </div>
-                <div class="form-group compact-form"><input type="text" id="bookmark-folder-input" maxlength="30" placeholder="Tên thư mục mới..."><button class="btn-primary btn-sm" onclick="addBookmarkFolder()">Thêm thư mục</button></div>
                 <div id="bookmark-list"></div>
             </div>
         </div>
@@ -258,7 +248,6 @@
             <div class="dashboard-list friend-panel">
                 <div class="panel-title-row">
                     <h3>Quản lý bạn bè</h3>
-                    <button class="filter-btn" onclick="showQRCode()">Chia sẻ mã QR</button>
                 </div>
                 <div class="form-group">
                     <input type="text" id="friendSearchInput" placeholder="Tìm thành viên theo tên đăng nhập hoặc họ tên..." maxlength="20">
@@ -346,7 +335,6 @@
                 <p id="profile-bio" class="profile-bio-text"></p>
                 <div class="form-actions">
                     <button id="edit-profile-btn" class="btn-primary btn-sm" onclick="editOwnProfile()">Sửa hồ sơ</button>
-                    <button class="filter-btn danger-text" id="self-lock-btn" onclick="tuKhoaTaiKhoan()">Tự khóa tài khoản</button>
                 </div>
             </div>
             <div class="dashboard-list">
@@ -371,11 +359,12 @@
                 <p class="muted-text">Đăng nhập để tham gia thảo luận và chia sẻ tài liệu.</p>
                 <p class="teacher-demo-hint">Tài khoản demo: <strong>admin</strong> / <strong>admin123</strong> · <strong>minh</strong> / <strong>123456</strong> · <strong>lan</strong> / <strong>123456</strong></p>
                 <div class="form-group">
-                    <input type="text" id="login-username" placeholder="Tên đăng nhập hoặc Email" maxlength="100" autocomplete="username" required>
+                    <input type="text" id="login-username" placeholder="Tên đăng nhập" maxlength="20" autocomplete="username" required>
                 </div>
                 <div class="form-group">
                     <input type="password" id="login-password" placeholder="Mật khẩu" maxlength="50" autocomplete="current-password" required>
                 </div>
+                <p id="login-error" class="dialog-error" aria-live="polite"></p>
                 <button class="btn-primary" id="perform-login-btn" style="width:100%;">Đăng nhập</button>
                 <p class="auth-switch">
                     Chưa có tài khoản? <a href="#" id="show-register-btn">Tạo tài khoản</a>
@@ -388,39 +377,20 @@
                     <input type="text" id="reg-username" placeholder="Tên đăng nhập (3–20 ký tự, a–z, 0–9, _)" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" autocomplete="username" required>
                 </div>
                 <div class="form-group">
-                    <input type="email" id="reg-email" placeholder="Email" maxlength="100" autocomplete="email" required>
+                    <input type="text" id="reg-fullname" placeholder="Họ và tên (2–50 ký tự)" minlength="2" maxlength="50" autocomplete="name" required>
                 </div>
                 <div class="form-group">
-                    <input type="text" id="reg-fullname" placeholder="Họ và tên" minlength="2" maxlength="50" autocomplete="name" required>
-                </div>
-                <div class="form-group">
-                    <input type="password" id="reg-password" placeholder="Mật khẩu (tối thiểu 6 ký tự)" minlength="6" maxlength="50" autocomplete="new-password" required>
+                    <input type="password" id="reg-password" placeholder="Mật khẩu (6–50 ký tự, không dấu cách)" minlength="6" maxlength="50" autocomplete="new-password" required>
                 </div>
                 <div class="form-group">
                     <input type="password" id="reg-confirm" placeholder="Xác nhận mật khẩu" minlength="6" maxlength="50" autocomplete="new-password" required>
                 </div>
+                <p id="register-error" class="dialog-error" aria-live="polite"></p>
                 <button class="btn-primary" id="perform-register-btn" style="width:100%;">Đăng ký</button>
                 <p class="auth-switch">
                     Đã có tài khoản? <a href="#" id="show-login-btn">Đăng nhập</a>
                 </p>
             </div>
-        </div>
-    </div>
-
-    <div id="app-dialog" class="modal app-dialog" role="dialog" aria-modal="true" aria-labelledby="app-dialog-title" style="display:none;">
-        <div class="modal-content app-dialog-content">
-            <button id="app-dialog-close" class="icon-btn dialog-close" type="button" aria-label="Đóng hộp thoại">×</button>
-            <p id="app-dialog-eyebrow" class="eyebrow">Learning2ne1</p>
-            <h3 id="app-dialog-title"></h3>
-            <p id="app-dialog-message" class="dialog-message"></p>
-            <form id="app-dialog-form">
-                <div id="app-dialog-fields"></div>
-                <p id="app-dialog-error" class="dialog-error" aria-live="polite"></p>
-                <div class="dialog-actions">
-                    <button id="app-dialog-cancel" class="filter-btn" type="button">Hủy</button>
-                    <button id="app-dialog-confirm" class="btn-primary" type="submit">Tiếp tục</button>
-                </div>
-            </form>
         </div>
     </div>
 

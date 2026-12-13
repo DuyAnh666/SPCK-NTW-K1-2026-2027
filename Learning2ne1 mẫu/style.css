@@ -1246,6 +1246,13 @@ button:disabled {
 .toast.show { opacity: 1; transform: translateY(0); }
 .toast-error { border-left-color: var(--danger); color: #991b1b; }
 
+/* Bảng thống kê chủ đề (thay biểu đồ Canvas) */
+.stats-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.stats-table th, .stats-table td { padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border); text-align: left; }
+.stats-table th { color: var(--text-muted); font-weight: 600; font-size: 0.8rem; }
+.stats-bar-wrap { display: flex; align-items: center; gap: 0.5rem; }
+.stats-bar { display: inline-block; height: 8px; border-radius: 999px; background: var(--primary); min-width: 6px; }
+
 /* Subtle Footer Notice */
 .demo-notice {
     margin-top: 2.5rem;
