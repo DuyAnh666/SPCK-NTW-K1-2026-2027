@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản trị hệ thống — Learning2ne1</title>
+    <link rel="stylesheet" href="css/chung.css">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="vung-navbar"></div>
+
+    <main class="khung-chinh" id="noi-dung-admin">
+        <section class="dau-trang">
+            <div>
+                <p class="nhan-nho">Quản trị hệ thống</p>
+                <h1>Quản trị nội dung</h1>
+                <p class="mo-ta-phu">Kiểm duyệt bài viết, tài liệu, xử lý báo cáo và quản lý tài khoản thành viên.</p>
+            </div>
+        </section>
+
+        <div class="thanh-subtab">
+            <button type="button" class="nut-phu dang-chon" data-tab="hangCho" onclick="chuyenSubTabAdmin('hangCho')">Chờ duyệt &amp; Báo cáo</button>
+            <button type="button" class="nut-phu" data-tab="thongKe" onclick="chuyenSubTabAdmin('thongKe')">Thống kê</button>
+            <button type="button" class="nut-phu" data-tab="taiKhoan" onclick="chuyenSubTabAdmin('taiKhoan')">Tài khoản</button>
+        </div>
+
+        <!-- Sub-tab 1: Chờ duyệt & Báo cáo -->
+        <section class="khung-subtab dang-hien" id="subtab-hangCho">
+            <div class="the-hop">
+                <div class="hang-tieu-de">
+                    <h3>Danh sách chờ duyệt &amp; báo cáo</h3>
+                    <select id="loc-loai-duyet" onchange="veHangCho()" style="width:auto; padding:0.4rem 0.7rem; border:1px solid var(--vien); border-radius:8px;">
+                        <option value="tatCa">Tất cả nội dung</option>
+                        <option value="baiViet">Bài thảo luận</option>
+                        <option value="binhLuan">Bình luận</option>
+                        <option value="taiLieu">Tài liệu</option>
+                    </select>
+                </div>
+                <div id="ds-hang-cho"></div>
+            </div>
+        </section>
+
+        <!-- Sub-tab 2: Thống kê -->
+        <section class="khung-subtab" id="subtab-thongKe">
+            <div class="the-hop">
+                <h3 style="margin-bottom:0.85rem;">Thống kê cộng đồng</h3>
+                <div class="luoi-the-so" id="the-thong-ke-admin"></div>
+            </div>
+        </section>
+
+        <!-- Sub-tab 3: Quản lý tài khoản -->
+        <section class="khung-subtab" id="subtab-taiKhoan">
+            <div class="the-hop">
+                <h3 style="margin-bottom:0.35rem;">Quản lý tài khoản</h3>
+                <p class="mo-ta-phu" style="margin-bottom:0.85rem;">Trạng thái: 0 = Bình thường, 1 = Bị Admin khóa. Không thể khóa tài khoản đang sử dụng.</p>
+                <div class="nhom-form">
+                    <input type="search" id="tim-tai-khoan" placeholder="Tìm tài khoản theo tên đăng nhập hoặc họ tên..." maxlength="50">
+                </div>
+                <div id="ds-tai-khoan-admin"></div>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/duLieu.js"></script>
+    <script src="js/taiKhoan.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

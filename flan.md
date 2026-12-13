@@ -1,60 +1,74 @@
-# KẾ HOẠCH CODE LẠI WEBSITE LEARNING2NE1 
+# KẾ HOẠCH CODE WEBSITE LEARNING2NE1 (NHÓM 2 THÀNH VIÊN — 4 TRANG HTML)
 
-> **Mục tiêu:** Tự code lại hoàn chỉnh nền tảng cộng đồng học tập **Learning2ne1** bằng **HTML, CSS, JavaScript thuần** dựa trên bản mẫu giao diện tối giản trong `Learning2ne1 copy/`, dùng **tên biến & hàm tiếng Việt không dấu ngắn gọn** để cả 2 thành viên dễ đọc, dễ nhớ và trả lời trôi chảy khi vấn đáp độc lập theo 
-> [Yêu-cầu-sản-phẩm-cuối-kì-LTM_2026_2027.pdf](file:///d:/Download_2/Learning2ne1_Du_an_DEMO_day_du/Y%C3%AAu-c%E1%BA%A7u-s%E1%BA%A3n-ph%E1%BA%A9m-cu%E1%BB%91i-k%C3%AC-LTM_2026_2027.pdf).
+> **Mục tiêu:** Tự code hoàn chỉnh nền tảng cộng đồng học tập **Learning2ne1** bằng **HTML, CSS, JavaScript thuần**, tách rõ **4 trang HTML độc lập** (không gộp SPA 1 file để 2 thành viên code song song không bị conflict Git), đặt **100% tên biến, hàm, trường dữ liệu bằng tiếng Việt không dấu ngắn gọn**, khớp hoàn toàn với bản mẫu trong `Learning2ne1 mẫu/` và đáp ứng đầy đủ [Yêu-cầu-sản-phẩm-cuối-kì-LTM_2026_2027.pdf](file:///d:/HNUE/H%E1%BB%8Dc%20ph%E1%BA%A7n/Year3/KH1/COMP256%20-%20L%E1%BA%ADp%20tr%C3%ACnh%20m%E1%BA%A1ng/SPCK/Y%C3%AAu-c%E1%BA%A7u-s%E1%BA%A3n-ph%E1%BA%A9m-cu%E1%BB%91i-k%C3%AC-LTM_2026_2027.pdf).
 
 ---
 
-## 1. Tư duy kiến trúc & phân quyền
+## 1. Tư duy kiến trúc 4 trang HTML & phân quyền
 
-### 1.1. Không chia code theo Role — chỉ ẩn/hiện tab theo quyền
+### 1.1. Tách 4 trang HTML — dùng chung dữ liệu qua `localStorage` & `sessionStorage`
 
-- Hệ thống dùng **1 bảng tài khoản chung** (`dsTaiKhoan`), mỗi tài khoản có `vaiTro` (`'user'` hoặc `'admin'`) và `trangThai` (`0`: bình thường/hoạt động, `1`: bị Admin khóa).
-- **Admin cũng là một User** dùng đủ 3 tab **Thảo luận**, **Tài liệu**, **Cá nhân**, chỉ khác là được **hiển thị và truy cập thêm tab Quản trị**.
-- **Khách thăm** là trạng thái chưa đăng nhập (`phien === null`): chỉ xem được nội dung `'congKhai'` đã duyệt (`'daDuyet'`); bấm tính năng cần tài khoản sẽ mở hộp thoại đăng nhập.
+- Chuyển giữa 4 trang bằng thẻ liên kết `<a href="...">` thông thường (không cần viết code ẩn/hiện 4 màn hình lớn trong 1 file).
+- Vì cả 4 file `.html` nằm trong cùng một thư mục/origin, **`localStorage` và `sessionStorage` tự động chia sẻ dữ liệu xuyên suốt các trang**.
+- Thanh điều hướng (**Navbar**) và **Modal Đăng nhập / Đăng ký** được vẽ dùng chung bởi `js/taiKhoan.js` vào thẻ `<div id="vung-navbar"></div>` trên mỗi trang → không phải copy-paste lặp lại HTML ở 4 file.
 
-### 1.2. Sơ đồ tổng thể hệ thống
+### 1.2. Phân quyền 3 tác nhân (1 bảng tài khoản chung)
+
+- Dùng **1 bảng tài khoản chung** (`dsTaiKhoan`), mỗi tài khoản có:
+  - `vaiTro`: `'user'` hoặc `'admin'`
+  - `trangThai`: **`0`** (bình thường/hoạt động) hoặc **`1`** (bị Admin khóa — không còn tự khóa).
+- **Khách thăm** (`phien === null`): xem được bài viết và tài liệu `congKhai` + `daDuyet` trên `index.html` và `tailieu.html`; vào `canhan.html` hoặc `admin.html` hoặc bấm chức năng tương tác sẽ bị chặn và nhắc đăng nhập.
+- **Thành viên (`user`)**: dùng đủ 3 trang `index.html`, `tailieu.html`, `canhan.html`; bị ẩn link và chặn truy cập vào `admin.html`.
+- **Quản trị viên (`admin`)**: là một User có thêm quyền hiển thị và truy cập `admin.html`.
+
+### 1.3. Sơ đồ tổng thể hệ thống
 
 ```mermaid
 flowchart TD
-    Core["Nền dùng chung\nduLieu.js · giaoDien.js · taiKhoan.js · style.css"]
-    Core --> Forum["Tab 1: Thảo luận\n(thaoLuan.js)"]
-    Core --> Resources["Tab 2: Tài liệu\n(taiLieu.js)"]
-    Core --> Personal["Tab 3: Cá nhân & Hồ sơ\n(caNhan.js)"]
-    Core --> Admin["Tab 4: Quản trị (chỉ vaiTro admin)\n(quanTri.js)"]
+    Core["Khung dùng chung (mọi trang đều nhúng)\ncss/chung.css · js/duLieu.js · js/taiKhoan.js"]
+    Core --> P1["index.html + js/thaoluan.js\nThảo luận (q_dat)"]
+    Core --> P2["admin.html + js/admin.js\nQuản trị - chỉ admin (q_dat)"]
+    Core --> P3["tailieu.html + js/tailieu.js\nTài liệu học tập (duy_anh)"]
+    Core --> P4["canhan.html + js/canhan.js\nCá nhân & Hồ sơ (duy_anh)"]
 
-    Forum <--> Storage[("localStorage\ndsTaiKhoan · dsBaiViet · dsTaiLieu")]
-    Resources <--> Storage
-    Personal <--> Storage
-    Admin <--> Storage
+    P1 <--> Storage[("localStorage & sessionStorage\ndsTaiKhoan · dsBaiViet · dsTaiLieu · phien")]
+    P2 <--> Storage
+    P3 <--> Storage
+    P4 <--> Storage
 ```
 
 ---
 
-## 2. Cấu trúc thư mục (tách file theo 4 Tab, ít xung đột khi 2 người code)
+## 2. Cấu trúc thư mục chuẩn (đồng bộ cho cả bản mẫu & bài làm)
 
 ```text
-Learning2ne1-New/
-├── index.html          # Khung giao diện chung (navbar, 4 section tab, modal đăng nhập & hộp thoại)
-├── style.css           # Giao diện tối giản (cột 940px, màu trung tính + Indigo #4f46e5, responsive)
+Learning2ne1/
+├── index.html          # Trang 1: Thảo luận (q_dat)
+├── admin.html          # Trang 2: Quản trị - chỉ Admin (q_dat)
+├── tailieu.html        # Trang 3: Tài liệu học tập (duy_anh)
+├── canhan.html         # Trang 4: Cá nhân & Hồ sơ (duy_anh)
+├── css/
+│   └── chung.css       # Giao diện tối giản chung (cột 940px, màu Indigo #4f46e5, bảng thống kê, responsive)
 └── js/
-    ├── duLieu.js       # Khóa localStorage, dữ liệu mẫu, CHU_DE, hàm lưu/đọc & kiểm tra quyền xem
-    ├── giaoDien.js     # Toast, modal nội dung, locHTML, taoAvatar (xác nhận/nhập nhanh dùng confirm/prompt)
-    ├── taiKhoan.js     # Đăng ký, đăng nhập, validate form, xác thực quyền, đăng xuất, đổi mật khẩu, biến phien, chuyenTab
-    ├── thaoLuan.js     # Tab Thảo luận (đăng/sửa/xóa bài, Like/Dislike, bình luận 2 cấp, tìm/lọc, báo cáo)
-    ├── taiLieu.js      # Tab Tài liệu (chia sẻ/sửa/xóa, lọc danh mục/phạm vi, sắp xếp, mở liên kết, báo cáo)
-    ├── caNhan.js       # Tab Cá nhân (Tổng quan + bảng thống kê chủ đề, Đã lưu, Bạn bè, Hồ sơ)
-    ├── quanTri.js      # Tab Quản trị (Chờ duyệt & Báo cáo, Thống kê cộng đồng, Quản lý tài khoản)
-    └── khoiTao.js      # Gắn sự kiện điều hướng & render trang lần đầu
+    ├── duLieu.js       # CHUNG: khóa lưu, CHU_DE, dữ liệu mẫu, đọc/ghi localStorage, kiểm tra quyền, locHTML, toast/modal
+    ├── taiKhoan.js     # CHUNG: vẽ Navbar & Modal đăng nhập/đăng ký, validate form, xác thực quyền, đổi mật khẩu, sửa hồ sơ
+    ├── thaoluan.js     # Trang index.html: đăng/sửa/xóa bài, Like/Dislike, bình luận 2 cấp, tìm/lọc, lưu & báo cáo
+    ├── admin.js        # Trang admin.html: duyệt/yêu cầu sửa/gỡ nội dung, xử lý báo cáo, thống kê, khóa/mở tài khoản (0/1)
+    ├── tailieu.js      # Trang tailieu.html: chia sẻ/sửa/xóa tài liệu, tìm/lọc/sắp xếp, mở link, lưu & báo cáo
+    └── canhan.js       # Trang canhan.html: Tổng quan + 2 bảng thống kê <table>, Đã lưu, Bạn bè, Hồ sơ
 ```
 
-> **Thứ tự nhúng `<script>` cuối `<body>`:** `duLieu.js` → `giaoDien.js` → `taiKhoan.js` → `thaoLuan.js` → `taiLieu.js` → `caNhan.js` → `quanTri.js` → `khoiTao.js`.
+> **Thứ tự nhúng `<script>` cuối `<body>` trên mỗi trang:**
+> - `index.html`: `js/duLieu.js` → `js/taiKhoan.js` → `js/thaoluan.js`
+> - `tailieu.html`: `js/duLieu.js` → `js/taiKhoan.js` → `js/tailieu.js`
+> - `canhan.html`: `js/duLieu.js` → `js/taiKhoan.js` → `js/canhan.js`
+> - `admin.html`: `js/duLieu.js` → `js/taiKhoan.js` → `js/admin.js`
 
 ---
 
-## 3. Quy ước tên biến & cấu trúc dữ liệu (Chốt ở Giai đoạn 0)
+## 3. Quy ước dữ liệu tiếng Việt không dấu (Chốt chung cho cả 2 thành viên)
 
-> **Quy tắc đặt tên:** Tiếng Việt không dấu, ngắn gọn theo chuẩn `camelCase` cho biến/hàm và `IN_HOA` cho hằng số (ví dụ: `dsBaiViet`, `phamVi`, `bamCamXuc`, `CHU_DE`).
+> **Quy tắc đặt tên:** 100% tiếng Việt không dấu `camelCase` cho biến/hàm/thuộc tính và `IN_HOA` cho hằng số. **Hai thành viên bắt buộc dùng đúng tên trường dưới đây** để dữ liệu lưu từ trang *Tài liệu* / *Thảo luận* hiển thị khớp ngay ở *Cá nhân* và *Quản trị*.
 
 ### 3.1. Biến toàn cục & khóa lưu trữ (`js/duLieu.js`)
 
@@ -66,7 +80,7 @@ const KHOA_LUU = {
   phien:    'l21_phien'      // lưu trong sessionStorage
 };
 
-// phien === null khi là Khách (tương đương biến tạm A)
+// phien === null khi là Khách
 let phien = null;            // { tenDN: 'minh', vaiTro: 'user' | 'admin' }
 let dsTaiKhoan = {};         // object theo khóa tenDN
 let dsBaiViet = [];          // mảng bài thảo luận
@@ -83,133 +97,169 @@ const CHU_DE = [
 ];
 ```
 
-### 3.2. Cấu trúc các đối tượng dữ liệu
+### 3.2. Cấu trúc JSON mẫu cố định
 
-| Đối tượng                                         | Các trường ngắn gọn                                                                                                                                                                                                                                                                                                   |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Tài khoản** (`dsTaiKhoan[tenDN]`)         | `hoTen`, `matKhau`, `vaiTro` (`'user'\|'admin'`), `trangThai` (`0`: bình thường \| `1`: Admin khóa), `banBe[]`, `loiMoi[]`, `daLuu[]` |
-| **Bài viết** (`dsBaiViet[]`)                | `id`, `tieuDe`, `noiDung`, `tacGia`, `chuDe` (mã trong `CHU_DE`), `phamVi` (`'congKhai'\|'banBe'\|'riengTu'`), `duyet` (`'choDuyet'\|'daDuyet'\|'canSua'`), `ghiChuAdmin`, `camXuc: { [tenDN]: 1\|-1 }`, `baoCao: { [tenDN]: { lyDo, thoiGian, daXuLy } }`, `ngayTao`, `ngaySua`, `binhLuan[]` |
-| **Bình luận** (`binhLuan[]` & `traLoi[]` 2 cấp) | `id`, `nguoiGui`, `noiDung`, `tepUrl`, `thoiGian`, `daXoa` (`true/false`), `baoCao`, `traLoi[]` (chỉ có ở cấp 1) |
-| **Tài liệu** (`dsTaiLieu[]`)                | `id`, `tieuDe`, `moTa`, `url`, `danhMuc` (`'taiLieu'\|'video'\|'congCu'`), `phamVi`, `duyet` (`'choDuyet'\|'daDuyet'\|'canSua'`), `ghiChuAdmin`, `baoCao`, `tacGia`, `ngayTao`, `ngaySua` |
-| **Mục đã lưu** (`daLuu[]`)                | `khoa` (`"baiViet:11"` / `"taiLieu:101"`), `loai` (`'baiViet'\|'taiLieu'`), `id`, `thoiGian` |
+```js
+// 1. Tài khoản trong dsTaiKhoan[tenDN] (tenDN vừa là khóa vừa lưu bên trong)
+dsTaiKhoan['minh'] = {
+  tenDN: 'minh',
+  hoTen: 'Nguyễn Văn Minh',
+  matKhau: '123456',
+  gioiThieu: 'Sinh viên yêu thích lập trình web.',
+  vaiTro: 'user',            // 'user' | 'admin'
+  trangThai: 0,              // 0: bình thường | 1: bị Admin khóa
+  banBe: ['lan'],            // mảng tenDN bạn bè 2 chiều
+  loiMoi: [],                // mảng tenDN đã gửi lời mời cho mình
+  daLuu: [                   // mảng bài viết / tài liệu đã lưu
+    { khoa: 'baiViet:11', loai: 'baiViet', id: 11, thoiGian: 1734000000000 }
+  ]
+};
 
-### 3.3. Danh sách hàm dùng chung (Core API)
+// 2. Bài viết trong dsBaiViet[]
+{
+  id: 11,
+  tieuDe: 'Chia sẻ cách học JavaScript cơ bản',
+  noiDung: 'Bắt đầu từ biến, điều kiện if/else, vòng lặp và hàm...',
+  tacGia: 'minh',            // tenDN tác giả
+  chuDe: 'js',               // mã trong CHU_DE
+  phamVi: 'congKhai',        // 'congKhai' | 'banBe' | 'riengTu'
+  duyet: 'daDuyet',          // 'choDuyet' | 'daDuyet' | 'canSua'
+  ghiChuAdmin: '',           // lý do khi Admin yêu cầu sửa
+  camXuc: { lan: 1 },        // { [tenDN]: 1 (Thích) | -1 (Không thích) }
+  baoCao: {},                // { [tenDN]: { lyDo, thoiGian, daXuLy } }
+  ngayTao: 1734000000000,
+  ngaySua: null,
+  binhLuan: [                // Bình luận 2 cấp (cấp 1 có traLoi[], cấp 2 không lồng thêm)
+    {
+      id: 1001,
+      nguoiGui: 'lan',
+      noiDung: 'Bài viết rất dễ hiểu!',
+      tepUrl: '',            // link ảnh/video http(s) tùy chọn
+      thoiGian: '13/12/2026 20:00',
+      daXoa: false,          // xóa mềm để giữ nguyên traLoi[] bên dưới
+      baoCao: {},
+      traLoi: [              // cấp 2
+        { id: 1002, nguoiGui: 'minh', noiDung: 'Cảm ơn bạn!', tepUrl: '', thoiGian: '13/12/2026 20:05', daXoa: false, baoCao: {} }
+      ]
+    }
+  ]
+}
 
-| Nhóm                           | Tên hàm ngắn gọn                                                                                                           | Chức năng                                                                                                                             |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| **Lưu dữ liệu**        | `luuBaiViet()`, `luuTaiKhoan()`, `luuTaiLieu()`                                                                          | Ghi JSON vào `localStorage` kèm `try/catch` khi đầy bộ nhớ                                                                    |
-| **Validate & Xác thực** | `kiemTraFormDangKy()`, `kiemTraFormDangNhap()`, `xacThucPhien()`, `yeuCauDangNhap()`, `yeuCauAdmin()`                | Kiểm tra hợp lệ dữ liệu đăng ký/đăng nhập, kiểm tra khóa tài khoản (`trangThai === 1`) và chặn truy cập trái phép |
-| **Quyền truy cập**      | `laAdmin()`, `duocXemBai(bai)`, `duocXemTaiLieu(tl)`                                                                     | Kiểm tra `duyet === 'daDuyet'` và phạm vi `congKhai / banBe / riengTu`                                                           |
-| **Lưu & Báo cáo**      | `chuyenLuu(loai, id)`, `baoCaoNoiDung(loai, id, baiChaId)` | Lưu/bỏ lưu trực tiếp vào danh sách Đã lưu; gửi báo cáo lên hàng chờ Admin |
-| **Giao diện**            | `hienToast(msg, kieu)`, `moModal(tieuDe, html)`, `locHTML(s)`, `taoAvatar(ten)` | Hiển thị thông báo toast, modal form/chi tiết, chống XSS (xác nhận/nhập nhanh dùng `confirm`/`prompt`) |
-| **Điều hướng**        | `chuyenTab(tenTab)`, `chuyenTabCon(nhom, tab)`                                                                             | Chuyển 4 tab chính và các tab con trong Cá nhân / Quản trị                                                                      |
+// 3. Tài liệu trong dsTaiLieu[]
+{
+  id: 101,
+  tieuDe: 'Tài liệu MDN về HTML & CSS',
+  moTa: 'Tổng hợp kiến thức nền tảng về thẻ HTML và bố cục Flexbox/Grid.',
+  url: 'https://developer.mozilla.org/',
+  danhMuc: 'taiLieu',        // 'taiLieu' | 'video' | 'congCu'
+  phamVi: 'congKhai',        // 'congKhai' | 'banBe' | 'riengTu'
+  duyet: 'daDuyet',          // 'choDuyet' | 'daDuyet' | 'canSua'
+  ghiChuAdmin: '',
+  baoCao: {},                // { [tenDN]: { lyDo, thoiGian, daXuLy } }
+  tacGia: 'minh',            // tenDN tác giả
+  ngayTao: 1734000000000,
+  ngaySua: null
+}
+```
+
+### 3.3. Danh sách hàm dùng chung (`js/duLieu.js` & `js/taiKhoan.js`)
+
+| Nhóm | Tên hàm ngắn gọn | Chức năng |
+| --- | --- | --- |
+| **Lưu dữ liệu** | `luuTaiKhoan()`, `luuBaiViet()`, `luuTaiLieu()`, `taoId()` | Ghi JSON vào `localStorage` kèm `try/catch` khi đầy bộ nhớ |
+| **Validate & Xác thực** | `kiemTraFormDangKy()`, `kiemTraFormDangNhap()`, `xacThucPhien()`, `yeuCauDangNhap()`, `yeuCauAdmin()` | Kiểm tra hợp lệ dữ liệu đăng ký/đăng nhập, kiểm tra khóa tài khoản (`trangThai === 1`) và chặn truy cập trái phép |
+| **Quyền truy cập** | `laAdmin()`, `laChuSoHuu(tacGia)`, `duocXemBai(bai)`, `duocXemTaiLieu(tl)` | Kiểm tra `duyet === 'daDuyet'` và phạm vi `congKhai / banBe / riengTu` |
+| **Lưu & Báo cáo** | `daLuuChua(loai, id)`, `chuyenLuu(loai, id)`, `baoCaoNoiDung(loai, id, baiChaId)` | Lưu/bỏ lưu trực tiếp vào danh sách Đã lưu; gửi báo cáo lên hàng chờ Admin |
+| **Giao diện** | `hienToast(msg, kieu)`, `moModal(tieuDe, html)`, `dongModal()`, `locHTML(s)`, `taoAvatar(ten)`, `veNavbar(trangHienTai)` | Toast thông báo, modal dùng chung, chống XSS (xác nhận/nhập nhanh dùng `confirm`/`prompt`) |
 
 ### 3.4. Kiểm tra Validate Form Đăng ký, Đăng nhập & Xác thực quyền (`js/taiKhoan.js`)
 
 #### A. Validate Form Đăng ký (`kiemTraFormDangKy()` / `dangKy()`)
 
-- **`hoTen`**: Không được để trống (sau `.trim()`), độ dài từ **2–50 ký tự**.
-- **`tenDN`**: Không để trống, viết liền không dấu, chỉ gồm chữ cái/số/gạch dưới (`^[a-zA-Z0-9_]{3,20}$`), chuẩn hóa bằng `.trim().toLowerCase()`; kiểm tra **không trùng** khóa đã tồn tại trong `dsTaiKhoan`.
-- **`matKhau`**: Không để trống, tối thiểu **6 ký tự**, không chứa khoảng trắng.
-- **`xacNhanMatKhau`** *(Nhập lại mật khẩu)*: Bắt buộc **trùng khớp** với `matKhau`.
-- **Xử lý khi hợp lệ**: Tạo tài khoản mới mặc định `vaiTro: 'user'`, `trangThai: 0`, các mảng rỗng (`banBe: []`, `loiMoi: []`, `daLuu: []`) và lưu vào `localStorage`.
-- **Xử lý khi sai**: Chặn submit (`e.preventDefault()`), hiển thị thông báo lỗi cụ thể ngay tại trường bị sai (hoặc qua `hienToast(..., 'loi')`) và `focus()` vào ô lỗi đầu tiên.
+- **`tenDN`**: Không để trống, viết liền không dấu, chỉ gồm chữ cái/số/gạch dưới (`/^[a-z0-9_]{3,20}$/` sau `.trim().toLowerCase()`); kiểm tra **không trùng** trong `dsTaiKhoan`.
+- **`hoTen`**: Không để trống (sau `.trim()`), độ dài **2–50 ký tự**.
+- **`matKhau`**: Không để trống, dài **6–50 ký tự**, **không chứa khoảng trắng** (`!/\s/.test(matKhau)`).
+- **`xacNhanMK`**: Bắt buộc **trùng khớp** với `matKhau`.
+- **Khi hợp lệ**: Tạo tài khoản mới với `vaiTro: 'user'`, `trangThai: 0`, `gioiThieu: ''`, `banBe: []`, `loiMoi: []`, `daLuu: []` và lưu vào `localStorage`.
+- **Khi sai**: Chặn submit, hiện lỗi rõ ràng ngay trong modal (`#loi-dang-ky`) và `focus()` vào ô sai đầu tiên.
 
 #### B. Validate Form Đăng nhập (`kiemTraFormDangNhap()` / `dangNhap()`)
 
 - Kiểm tra không bỏ trống `tenDN` và `matKhau`; chuẩn hóa `tenDN = tenDN.trim().toLowerCase()`.
-- Kiểm tra tồn tại `dsTaiKhoan[tenDN]` và khớp `matKhau` → nếu sai báo *"Tên đăng nhập hoặc mật khẩu không đúng"*.
-- **Kiểm tra trạng thái tài khoản (`tk.trangThai === 1`)**: Chặn đăng nhập và báo *"Tài khoản đã bị Quản trị viên khóa"*.
-- **Khi hợp lệ**: Tạo `phien = { tenDN, vaiTro: tk.vaiTro }`, lưu vào `sessionStorage` (`KHOA_LUU.phien`), đóng modal và cập nhật giao diện theo vai trò.
+- Kiểm tra tồn tại `dsTaiKhoan[tenDN]` và khớp `matKhau` → sai báo *"Tên đăng nhập hoặc mật khẩu không đúng."*
+- **Kiểm tra trạng thái khóa (`tk.trangThai === 1`)**: Chặn đăng nhập và báo *"Tài khoản của bạn đã bị Quản trị viên khóa."*
+- **Khi hợp lệ**: Gán `phien = { tenDN, vaiTro: tk.vaiTro }`, lưu vào `sessionStorage` (`KHOA_LUU.phien`), đóng modal và tải lại giao diện trang hiện tại.
 
 #### C. Xác thực quyền truy cập (`xacThucPhien()`, `yeuCauDangNhap()`, `laAdmin()`, `yeuCauAdmin()`)
 
-- **Kiểm tra phiên khi tải trang (`xacThucPhien()`)**: Đọc `phien` từ `sessionStorage` rồi đối chiếu lại với `dsTaiKhoan` trong `localStorage`. Nếu tài khoản không tồn tại hoặc đã bị Admin khóa (`trangThai === 1`) → tự động hủy phiên (`phien = null`), xóa `sessionStorage` và đưa về chế độ Khách.
-- **Chặn thao tác của Khách (`yeuCauDangNhap()`)**: Khách (`phien === null`) chỉ xem được nội dung `congKhai` + `daDuyet`. Mọi hành động tương tác (đăng/sửa/xóa bài, chia sẻ tài liệu, Like/Dislike, bình luận, lưu, báo cáo, kết bạn, mở tab **Cá nhân**) đều phải đi qua `yeuCauDangNhap()` → nếu chưa đăng nhập sẽ chặn và mở modal đăng nhập.
-- **Kiểm tra quyền chủ sở hữu**: Chỉ tác giả (`tacGia === phien.tenDN`) mới được sửa/xóa bài viết, tài liệu, bình luận của mình (riêng Admin có quyền gỡ nội dung khi kiểm duyệt).
+- **Kiểm tra phiên lúc tải mỗi trang (`xacThucPhien()`)**: Đọc `phien` từ `sessionStorage` và đối chiếu lại `dsTaiKhoan` trong `localStorage`. Nếu tài khoản không tồn tại hoặc `trangThai === 1` → tự động xóa phiên (`phien = null`), đưa về chế độ Khách.
+- **Chặn thao tác của Khách (`yeuCauDangNhap()`)**:
+  - Trên `canhan.html`: chưa đăng nhập thì hiện thông báo yêu cầu đăng nhập và mở modal.
+  - Trên `index.html`, `tailieu.html`: mọi nút tương tác (đăng bài, chia sẻ tài liệu, Like/Dislike, bình luận, lưu, báo cáo) đều gọi `yeuCauDangNhap()`.
+- **Kiểm tra quyền chủ sở hữu (`laChuSoHuu(tacGia)`)**: Chỉ tác giả mới được sửa/xóa bài viết, tài liệu, bình luận của mình (riêng Admin có quyền gỡ khi kiểm duyệt).
 - **Bảo vệ quyền Quản trị (`laAdmin()` & `yeuCauAdmin()`)**:
-  - `laAdmin()` chỉ trả về `true` khi `phien !== null`, tài khoản gốc trong `dsTaiKhoan` có `vaiTro === 'admin'` và `trangThai === 0` (tránh trường hợp người dùng tự sửa `sessionStorage` để giả quyền).
-  - Không chỉ ẩn nút tab **Quản trị** trên giao diện, mà còn gọi `yeuCauAdmin()` đầu hàm `chuyenTab('quanTri')` và các hàm duyệt bài / xử lý báo cáo / khóa tài khoản.
-  - Khi khóa tài khoản (`doiTrangThaiTK(tenDN, 1)`): chặn Admin tự khóa tài khoản của chính mình đang đăng nhập.
+  - `laAdmin()` đối chiếu trực tiếp `dsTaiKhoan[phien.tenDN]` phải có `vaiTro === 'admin'` và `trangThai === 0` (chống giả mạo `sessionStorage`).
+  - Ngay đầu `admin.js` kiểm tra `if (!laAdmin())` → chặn hiển thị nội dung quản trị và chuyển về `index.html`.
+  - Mọi hàm duyệt/gỡ/khóa tài khoản đều gọi `yeuCauAdmin()`; chặn Admin tự khóa tài khoản của chính mình.
 
 ---
 
-## 4. Phân chia công việc cho 2 thành viên (theo 4 Tab)
+## 4. Phân chia công việc rõ ràng cho 2 thành viên
 
-### Giai đoạn 0 — Làm chung (Ngày 1 · ~20% thời gian)
+### Giai đoạn 0 — Chốt lõi dùng chung (Ngày 1 · ~20% thời gian)
 
-Cả 2 người cùng dựng xong khung lõi trước khi tách việc:
-
-1. Tạo khung `index.html` (Navbar `940px`, 4 section tab, modal đăng nhập/đăng ký, hộp thoại dùng chung, vùng `toast`).
-2. Viết `style.css` tối giản (biến màu `:root`, thẻ, form 2 cột, sub-tab, responsive 3 mốc `860px / 680px / 480px`).
-3. Viết xong `js/duLieu.js` (dữ liệu mẫu `admin`/`minh`/`lan`, 4 bài mẫu, 5 tài liệu mẫu), `js/giaoDien.js` và `js/taiKhoan.js` (đăng ký, đăng nhập kèm validate dữ liệu, xác thực quyền, đăng xuất, đổi mật khẩu, `chuyenTab`).
-
----
-
-### Giai đoạn 1 & 2 — Code song song theo 4 Tab (Ngày 2–4 · ~60% thời gian)
-
-| Thành viên             | Tab phụ trách                                                              | File chính                           | Lý do ghép cặp                                                                                                                              |
-| ------------------------ | ---------------------------------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Thành viên A** | **Tab Thảo luận** + **Tab Quản trị**                         | `js/thaoLuan.js`, `js/quanTri.js` | Đăng/sửa/báo cáo bài ở Thảo luận đi thẳng vào hàng chờ ở Quản trị → tự kiểm thử vòng khép kín nhanh.                   |
-| **Thành viên B** | **Tab Tài liệu** + **Tab Cá nhân** (+ Hồ sơ) | `js/taiLieu.js`, `js/caNhan.js`   | Tài liệu gắn trực tiếp với **Đã lưu**, quyền xem **Bạn bè** và **Thống kê cá nhân**. |
+Cả 2 thống nhất và đẩy lên nhánh `main` 3 file dùng chung trước khi tách nhánh làm riêng:
+1. `css/chung.css` (navbar, thẻ nội dung, form, modal đăng nhập, bảng thống kê `.bang-thong-ke`, responsive).
+2. `js/duLieu.js` (dữ liệu mẫu `admin`/`minh`/`lan`, 4 bài mẫu, 5 tài liệu mẫu, hàm đọc/ghi, kiểm tra quyền, `locHTML`).
+3. `js/taiKhoan.js` (vẽ navbar chung, modal đăng nhập/đăng ký có validate, đổi mật khẩu, sửa hồ sơ).
 
 ---
 
-#### Phần việc của Thành viên A
+### Giai đoạn 1 & 2 — Code song song hoàn toàn độc lập (Ngày 2–4 · ~60% thời gian)
 
-##### 1. Tab **Thảo luận** (`js/thaoLuan.js`)
-
-- [ ] `taoBaiViet()`: Form gồm `tieuDe` (5–100 ký tự), `chuDe` (chọn từ `CHU_DE`), `phamVi` (`congKhai`, `banBe`, `riengTu`), `noiDung` (10–2000 ký tự). Bài mới có `duyet = 'choDuyet'`.
-- [ ] `veBaiViet()`:
-  - Chỉ hiển thị bài thỏa `duocXemBai(bai)`.
-  - Thẻ bài tối giản: dòng đầu (`Avatar` + Tác giả + Phạm vi + `#chủ đề` + nút `⋯`), tiêu đề, nội dung, chân thẻ (`👍 Thích (N)`, `👎 Không thích (M)`, `Bình luận (N)`).
-  - Menu `⋯` (ẩn khi là Khách): `Lưu / Đã lưu`, `Báo cáo` (nếu không phải tác giả), `Sửa bài viết` & `Xóa bài viết` (nếu là tác giả).
-- [ ] `suaBaiViet(id)` & `xoaBaiViet(id)`:
-  - Hộp thoại sửa có đủ 3 trường: Tiêu đề, Nội dung mô tả, **Phạm vi hiển thị** (không đặt select bên ngoài menu `⋯`). Sửa xong đặt lại `duyet = 'choDuyet'`.
-- [ ] `bamCamXuc(id, giaTri)` (`1` = Thích, `-1` = Không thích):
-  - Toàn trang chỉ giữ 2 icon `👍` và `👎`.
-  - Nhấn lần nữa để hủy; nhấn nút còn lại để đổi; Khách bấm vào nhắc đăng nhập.
-- [ ] `guiBinhLuan(baiId)`, `guiTraLoi(baiId, blId)`, `xoaBinhLuan(...)`:
-  - Hỗ trợ đính kèm liên kết ảnh/video (`http/https`).
-  - Bình luận gọn **2 cấp** (bình luận gốc → trả lời, bỏ sửa bình luận); khi xóa đặt `daXoa = true` (hiện *"Bình luận đã được xóa"* và **giữ nguyên các câu trả lời bên dưới**).
-- [ ] `locBaiViet()` & `sapXepTuongTac()`:
-  - 2 nút: **Tất cả** (mới nhất, bỏ lọc `#chủ đề`) và **Tương tác nhiều nhất** (tổng `Thích + Không thích + Bình luận hiển thị`).
-  - Tìm theo từ khóa & bấm vào `#chủ đề` để lọc (chỉ mở khi đã đăng nhập).
-
-##### 2. Tab **Quản trị** (`js/quanTri.js` — chỉ hiện khi `laAdmin()`)
-
-- [ ] **Sub-tab 1 — Chờ duyệt & Báo cáo** (`veHangCho()`):
-  - Lọc theo loại (`tatCa`, `baiViet`, `binhLuan`, `taiLieu`).
-  - Các nút xử lý: `xemChiTiet(...)`, `duyetNoiDung(...)`, `yeuCauSua(...)`, `boQuaBaoCao(...)`, `goNoiDung(...)`.
-- [ ] **Sub-tab 2 — Thống kê** (`veThongKeAdmin()`):
-  - 6 thẻ số liệu: Tài khoản, Bài đã duyệt, Nội dung chờ duyệt, Tài liệu, Bình luận, Báo cáo chưa xử lý.
-- [ ] **Sub-tab 3 — Quản lý tài khoản** (`veDsTaiKhoan()`, `doiTrangThaiTK(tenDN, trangThaiMoi)`):
-  - Tìm kiếm tài khoản, xem vai trò & trạng thái (`0`: Bình thường / `1`: Đã khóa), nút **Khóa / Mở khóa** (không cho Admin tự khóa tài khoản của chính mình đang đăng nhập).
+| Thành viên | Trang phụ trách | File sở hữu (không đụng nhau) |
+| --- | --- | --- |
+| **Thành viên A (`q_dat`)** | **Thảo luận** + **Quản trị** | `index.html`, `js/thaoluan.js`, `admin.html`, `js/admin.js` |
+| **Thành viên B (`duy_anh`)** | **Tài liệu học tập** + **Cá nhân & Hồ sơ** | `tailieu.html`, `js/tailieu.js`, `canhan.html`, `js/canhan.js` |
 
 ---
 
-#### Phần việc của Thành viên B
+#### Phần việc của `q_dat` (Thảo luận + Quản trị)
 
-##### 1. Tab **Tài liệu** (`js/taiLieu.js`)
+##### 1. Trang **Thảo luận** (`index.html` + `js/thaoluan.js`)
+- [ ] `taoBaiViet()`: Form `tieuDe` (5–100 ký tự), `chuDe` (chọn từ `CHU_DE`), `phamVi` (`congKhai`, `banBe`, `riengTu`), `noiDung` (10–2000 ký tự). Bài mới đặt `duyet = 'choDuyet'`.
+- [ ] `veDsBaiViet()`: Chỉ hiện bài thỏa `duocXemBai(bai)`. Thẻ gồm Avatar + Tác giả + Phạm vi + `#chủ đề` + menu `⋯` (ẩn với Khách: `Lưu / Đã lưu`, `Báo cáo`, `Sửa` & `Xóa` nếu là tác giả), tiêu đề, nội dung, chân thẻ (`👍 Thích`, `👎 Không thích`, `Bình luận`).
+- [ ] `suaBaiViet(id)` & `xoaBaiViet(id)`: Modal sửa 3 trường (Tiêu đề, Nội dung, Phạm vi hiển thị), sửa xong đặt lại `duyet = 'choDuyet'`; xóa dùng `confirm()`.
+- [ ] `bamCamXuc(id, giaTri)` (`1` / `-1`): Bấm lại để hủy, bấm nút kia để đổi.
+- [ ] `guiBinhLuan(baiId)`, `guiTraLoi(baiId, blId)`, `xoaBinhLuan(baiId, blId)`: Bình luận **2 cấp**, đính kèm ảnh/video (`http/https`), xóa mềm `daXoa = true` giữ nguyên các câu trả lời cấp 2 bên dưới.
+- [ ] Tìm kiếm từ khóa, bấm `#chủ đề` để lọc, 2 nút **Tất cả** (mới nhất) và **Tương tác nhiều nhất** (`Thích + Không thích + Bình luận`).
 
-- [ ] `luuFormTaiLieu()`, `suaTaiLieu(id)`, `xoaTaiLieu(id)`:
-  - Form gồm `tieuDe` (3–100 ký tự), `url` (`http/https`), `danhMuc` (`taiLieu`, `video`, `congCu`), `phamVi`, `moTa` (10–500 ký tự). Tạo mới/sửa xong đặt `duyet = 'choDuyet'`.
-- [ ] `veTaiLieu()`:
-  - Tìm kiếm theo tiêu đề/mô tả/tác giả, lọc theo `danhMuc` và `phamVi` (`tatCa`, `congKhai`, `banBe`, `riengTu`, `cuaToi`), sắp xếp `moiNhat / cuNhat`.
-  - Lưới 2 cột gọn: nhãn danh mục, menu `⋯` (ẩn với Khách), tiêu đề, mô tả, dòng tác giả · phạm vi · ngày và nút `moTaiLieu(id)` (`Mở tài liệu ↗`).
+##### 2. Trang **Quản trị** (`admin.html` + `js/admin.js` — chỉ `laAdmin()`)
+- [ ] **Sub-tab 1 — Chờ duyệt & Báo cáo** (`veHangCho()`): Lọc loại (`tatCa`, `baiViet`, `binhLuan`, `taiLieu`), nút `xemChiTiet(...)`, `duyetNoiDung(...)`, `yeuCauSua(...)` (dùng `prompt`), `boQuaBaoCao(...)` (dùng `confirm`), `goNoiDung(...)` (dùng `confirm`).
+- [ ] **Sub-tab 2 — Thống kê** (`veThongKeAdmin()`): 6 thẻ số liệu (Tài khoản, Bài đã duyệt, Chờ duyệt, Tài liệu, Bình luận, Báo cáo chưa xử lý).
+- [ ] **Sub-tab 3 — Tài khoản** (`veDsTaiKhoan()`, `doiTrangThaiTK(tenDN, trangThaiMoi)`): Tìm kiếm tài khoản, xem vai trò & trạng thái (`0`: Bình thường / `1`: Bị Admin khóa), nút **Khóa / Mở khóa** (chặn Admin tự khóa chính mình).
 
-##### 2. Tab **Cá nhân** + **Hồ sơ** (`js/caNhan.js`)
+---
 
-- [ ] **Sub-tab 1 — Tổng quan** (`veCaNhan()`, `veBangThongKeChuDe(ds, containerId)`):
+#### Phần việc của `duy_anh` (Tài liệu + Cá nhân & Hồ sơ)
+
+##### 1. Trang **Tài liệu học tập** (`tailieu.html` + `js/tailieu.js`)
+- [ ] `luuFormTaiLieu()`, `suaTaiLieu(id)`, `xoaTaiLieu(id)`: Form gồm `tieuDe` (3–100 ký tự), `url` (`http/https`), `danhMuc` (`taiLieu`, `video`, `congCu`), `phamVi` (`congKhai`, `banBe`, `riengTu`), `moTa` (10–500 ký tự). Tạo mới hoặc sửa xong đặt `duyet = 'choDuyet'`.
+- [ ] `veDsTaiLieu()`:
+  - Tìm kiếm theo tiêu đề / mô tả / tác giả, lọc theo `danhMuc` và `phamVi` (`tatCa`, `congKhai`, `banBe`, `riengTu`, `cuaToi`), sắp xếp `moiNhat / cuNhat`.
+  - Lưới 2 cột: nhãn danh mục, menu `⋯` (ẩn với Khách: `Lưu / Đã lưu`, `Báo cáo`, `Sửa` & `Xóa` nếu là tác giả), tiêu đề, mô tả, tác giả · phạm vi · ngày và nút `moTaiLieu(id)` (`Mở tài liệu ↗`).
+
+##### 2. Trang **Cá nhân & Hồ sơ** (`canhan.html` + `js/canhan.js`)
+- [ ] **Sub-tab 1 — Tổng quan** (`veTongQuan()`, `veBangThongKeChuDe(ds, idVung)`):
   - 3 thẻ số liệu: *Bài viết riêng tư*, *Bài viết cộng đồng*, *Bình luận đóng góp*.
-  - 2 **bảng thống kê chủ đề (`<table>`)** kèm thanh phần trăm CSS (*Thống kê chủ đề riêng tư* & *Thống kê chủ đề cộng đồng*).
-  - Danh sách *Bài viết riêng tư của tôi*, *Thảo luận đã tham gia* và *Nội dung chờ duyệt / cần chỉnh sửa* (`Xem / sửa`, `Xóa`).
+  - 2 **bảng thống kê chủ đề (`<table>`)** kèm thanh tỷ lệ CSS (*Thống kê chủ đề riêng tư* & *Thống kê chủ đề cộng đồng*).
+  - Danh sách *Bài viết riêng tư của tôi*, *Thảo luận đã tham gia* và *Nội dung chờ duyệt / cần chỉnh sửa* (có nút `Xem / sửa`, `Xóa`).
 - [ ] **Sub-tab 2 — Đã lưu** (`veDaLuu()`, `boLuu(khoa)`):
-  - Danh sách bài viết / tài liệu đã lưu gọn nhẹ (bấm mở nhanh hoặc `Bỏ lưu`, không phân thư mục).
-- [ ] **Sub-tab 3 — Bạn bè** (`veBanBe()`, `timBan()`, `guiLoiMoi(ten)`, `xuLyLoiMoi(ten, kieu)`, `huyKetBan(ten)`):
-  - Tìm thành viên, gửi/chấp nhận/từ chối lời mời, hủy kết bạn 2 chiều, xem hồ sơ bạn bè.
-- [ ] **Trang Hồ sơ** (`veHoSo(tenDN)`, `suaHoSo()`):
-  - Xem thông tin + thống kê + hoạt động công khai gần đây; chủ tài khoản có nút **Sửa hồ sơ** (đổi họ tên, giới thiệu; đổi mật khẩu từ menu tài khoản).
+  - Danh sách bài viết / tài liệu đã lưu gọn nhẹ (bấm mở chuyển thẳng sang `index.html?bai=ID` hoặc `tailieu.html?tl=ID`, hoặc bấm `Bỏ lưu`).
+- [ ] **Sub-tab 3 — Bạn bè** (`veBanBe()`, `timThanhVien()`, `guiLoiMoi(tenDN)`, `xuLyLoiMoi(tenDN, kieu)`, `huyKetBan(tenDN)`):
+  - Tìm thành viên theo `tenDN` / `hoTen`, gửi / chấp nhận / từ chối lời mời, hủy kết bạn 2 chiều, bấm **Xem hồ sơ** (`canhan.html?hoSo=tenDN`).
+- [ ] **Sub-tab 4 — Hồ sơ** (`veHoSo(tenDN)`):
+  - Hiển thị thông tin, giới thiệu, thống kê & hoạt động công khai gần đây (hỗ trợ xem hồ sơ của mình hoặc của bạn bè qua `?hoSo=tenDN`); nếu là hồ sơ của mình thì hiện nút **Sửa hồ sơ** và **Đổi mật khẩu**.
 
 ---
 
@@ -217,11 +267,11 @@ Cả 2 người cùng dựng xong khung lõi trước khi tách việc:
 
 #### Kịch bản kiểm thử đầu-cuối
 
-1. **Khách (`phien === null`)**: Chỉ thấy bài/tài liệu `congKhai` + `daDuyet`; không thấy tab Quản trị & menu `⋯`; bấm `Thích / Không thích` hoặc `Tạo bài viết` sẽ mở form đăng nhập.
-2. **User 1 (`minh` / `123456`)**: Thử đăng ký sai định dạng / trùng `tenDN` / mật khẩu không khớp để kiểm tra validate; đăng bài mới → nằm ở mục chờ duyệt trong **Cá nhân → Tổng quan**; sửa bài kèm đổi `phamVi` ngay trong modal sửa; thử đổi mật khẩu rồi đăng nhập lại.
-3. **Admin (`admin` / `admin123`)**: Dùng được đủ 3 tab của User + tab **Quản trị**; mở hàng chờ duyệt, duyệt bài, yêu cầu sửa tài liệu, khóa/mở khóa tài khoản `lan` (`trangThai = 1` chặn đăng nhập; không cho khóa tài khoản Admin đang dùng).
-4. **User 2 (`lan` / `123456`)**: Xem bài `banBe` của `minh` (hủy kết bạn xong là mất quyền xem); bấm `👍 Thích` 2 lần để hủy, đổi sang `👎 Không thích`; bình luận có ảnh/video, trả lời bình luận (2 cấp) rồi xóa bình luận cha (câu trả lời con vẫn giữ); gửi báo cáo lên Admin.
-5. **Responsive**: Kiểm tra ở `1280px`, `768px`, `390px` (menu mobile, bảng thống kê chủ đề không tràn, 0 lỗi trên Console `F12`).
+1. **Khách (`phien === null`)**: Vào `index.html` và `tailieu.html` chỉ thấy nội dung `congKhai` + `daDuyet`, không thấy link `Quản trị` & menu `⋯`; vào `canhan.html` hoặc `admin.html` bị chặn nhắc đăng nhập.
+2. **User 1 (`minh` / `123456`)**: Kiểm tra validate đăng ký (rỗng, sai ký tự `tenDN`, trùng `tenDN`, mật khẩu có dấu cách, không khớp xác nhận); đăng bài ở `index.html` & chia sẻ tài liệu ở `tailieu.html` → sang `canhan.html` thấy nằm ở mục *Chờ duyệt*; đổi mật khẩu rồi đăng nhập lại.
+3. **Admin (`admin` / `admin123`)**: Mở `admin.html` duyệt bài/tài liệu, thử *Yêu cầu sửa*, thử khóa `lan` (`trangThai = 1`) → đăng xuất thử đăng nhập `lan` bị chặn → mở khóa lại về `0`.
+4. **User 2 (`lan` / `123456`)**: Xem bài `banBe` của `minh` (hủy kết bạn xong là mất quyền xem); bấm `👍 Thích` 2 lần để hủy, đổi sang `👎 Không thích`; bình luận có ảnh/video, trả lời cấp 2 rồi xóa bình luận gốc (câu trả lời con vẫn giữ); lưu bài/tài liệu rồi mở lại ở `canhan.html`; gửi báo cáo lên Admin.
+5. **Responsive**: Kiểm tra ở `1280px`, `768px`, `390px` trên cả 4 trang HTML (menu mobile, bảng thống kê không tràn, 0 lỗi Console `F12`).
 
 ---
 
@@ -231,17 +281,17 @@ Cả 2 người cùng dựng xong khung lõi trước khi tách việc:
 
 ### 5.1. Đối chiếu thang điểm trong PDF
 
-- **HTML (0.5đ):** Thẻ ngữ nghĩa (`nav`, `main`, `section`, `footer`), `form`, `input`/`textarea`/`select`, `ul`/`li`, `img`/`video` trong bình luận, `table` thống kê chủ đề, modal.
-- **CSS (1.0đ):** Cột chuẩn `940px`, bảng màu tối giản đồng bộ, sub-tab gọn mắt, responsive đầy đủ.
-- **JavaScript (1.5đ):** Đủ 6 nhóm nghiệp vụ: Đăng ký/Đăng nhập, Tài liệu, Kết nối bạn bè, Thảo luận (Like/Dislike + bình luận 2 cấp), Cá nhân + bảng thống kê, Quản trị kiểm duyệt + xử lý báo cáo + khóa/mở tài khoản.
+- **HTML (0.5đ):** Thẻ ngữ nghĩa (`nav`, `main`, `section`), `form`, `input`/`textarea`/`select`, `ul`/`li`, `img`/`video` trong bình luận, **`table`** thống kê chủ đề, modal.
+- **CSS (1.0đ):** Cột chuẩn `940px`, màu sắc hài hòa, sub-tab gọn mắt, responsive đầy đủ.
+- **JavaScript (1.5đ):** Đủ 6 nhóm: Đăng ký/Đăng nhập (kèm validate), Chia sẻ tài liệu, Kết nối bạn bè, Thảo luận (Like/Dislike + bình luận 2 cấp), Cá nhân + bảng thống kê, Quản trị kiểm duyệt + xử lý báo cáo + khóa/mở tài khoản.
 
-### 5.2. Câu hỏi vấn đáp trọng tâm cả 2 bạn cần nắm rõ
+### 5.2. 8 câu hỏi vấn đáp trọng tâm cả 2 bạn cần nắm rõ
 
-1. **Phân quyền Khách / User / Admin & xác thực quyền làm thế nào?** — Giải thích biến `phien` trong `sessionStorage`, đối chiếu lại `dsTaiKhoan` bằng `xacThucPhien()`, `yeuCauDangNhap()`, `laAdmin()`, `yeuCauAdmin()`, `duocXemBai()`, `duocXemTaiLieu()`.
-2. **Khác nhau giữa `localStorage` và `sessionStorage`?** — `localStorage` giữ dữ liệu lâu dài; `sessionStorage` chỉ giữ phiên đăng nhập theo tab trình duyệt.
-3. **Làm sao chống XSS khi in dữ liệu người dùng nhập?** — Hàm `locHTML()` gán qua `textContent` và kiểm tra link chỉ cho phép `http://`, `https://`.
-4. **Bình luận 2 cấp và xóa bình luận giữ câu trả lời con hoạt động thế nào?** — Bình luận cấp 1 chứa mảng `traLoi[]` (cấp 2); khi xóa bình luận gốc đặt xóa mềm `daXoa = true` để ẩn nội dung gốc nhưng vẫn vẽ mảng `traLoi[]` bên dưới.
-5. **Like/Dislike bật-tắt và đổi chiều thế nào?** — Lưu trong `bai.camXuc[tenDN] = 1 | -1`: bấm trùng thì `delete`, bấm nút kia thì ghi đè.
-6. **Vì sao sửa bài viết / tài liệu phải chuyển về `choDuyet`?** — Tránh đăng nội dung sạch rồi sửa thành nội dung vi phạm sau khi đã được duyệt.
-7. **2 trạng thái tài khoản (`0 / 1`) và kiểm tra validate đăng ký/đăng nhập hoạt động thế nào?** — `0`: bình thường (hoạt động); `1`: bị Admin khóa (chặn đăng nhập và tự hủy phiên nếu đang đăng nhập, chỉ vào lại được khi Admin mở khóa về `0`). Form đăng ký/đăng nhập kiểm tra rỗng, định dạng `tenDN`, trùng `tenDN`, độ dài mật khẩu và khớp mật khẩu xác nhận trước khi lưu/tạo phiên.
-8. **Bảng thống kê chủ đề tính số liệu thế nào?** — Đếm số bài theo từng chủ đề vào một object (`counts[tenChuDe]++`), sắp xếp giảm dần, tính phần trăm `Math.round((count / total) * 100)` và render thành thẻ `<table>` kèm thanh tỷ lệ CSS.
+1. **Tách 4 trang HTML thì dữ liệu và trạng thái đăng nhập đồng bộ kiểu gì?** — Dữ liệu lưu trong `localStorage`, phiên đăng nhập `phien` lưu trong `sessionStorage`; vì 4 file nằm cùng thư mục/origin nên mọi trang đều đọc chung được qua `js/duLieu.js` và `js/taiKhoan.js`.
+2. **Phân quyền Khách / User / Admin & chống giả mạo quyền làm thế nào?** — `xacThucPhien()` đọc `phien` rồi đối chiếu ngược với `dsTaiKhoan` (`vaiTro` và `trangThai === 0`); trang `admin.html` kiểm tra `laAdmin()` ngay khi tải và đầu mỗi hàm quản trị.
+3. **Validate form đăng ký / đăng nhập kiểm tra những gì?** — Kiểm tra rỗng, định dạng `tenDN` (`/^[a-z0-9_]{3,20}$/`), chặn trùng `tenDN`, độ dài `hoTen` (`2–50`), mật khẩu `6–50` ký tự không dấu cách, khớp mật khẩu xác nhận và chặn đăng nhập khi `trangThai === 1`.
+4. **Làm sao chống XSS khi hiển thị nội dung người dùng nhập?** — Dùng hàm `locHTML()` gán qua `textContent` trước khi đưa vào `innerHTML`, và kiểm tra mọi link ảnh/video/tài liệu chỉ cho phép `http://` hoặc `https://`.
+5. **Bình luận 2 cấp và xóa bình luận giữ câu trả lời con hoạt động thế nào?** — Bình luận cấp 1 chứa mảng `traLoi[]` (cấp 2); khi xóa bình luận gốc dùng xóa mềm `daXoa = true` để ẩn nội dung gốc nhưng vẫn hiển thị `traLoi[]` bên dưới.
+6. **Like/Dislike bật-tắt và đổi chiều thế nào?** — Lưu `bai.camXuc[tenDN] = 1 | -1`: bấm trùng thì `delete`, bấm nút kia thì ghi đè.
+7. **Vì sao sửa bài viết / tài liệu phải đặt lại `duyet = 'choDuyet'`?** — Ngăn việc đăng nội dung hợp lệ để được duyệt rồi sửa thành nội dung vi phạm.
+8. **Bảng thống kê chủ đề tính số liệu thế nào?** — Đếm số bài theo từng chủ đề vào object `dem[tenChuDe]++`, sắp xếp giảm dần, tính phần trăm `Math.round((soBai / tong) * 100)` và render thành thẻ `<table>` kèm thanh tỷ lệ CSS.

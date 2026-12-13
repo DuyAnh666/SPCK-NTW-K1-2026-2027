@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tài liệu học tập — Learning2ne1</title>
+    <link rel="stylesheet" href="css/chung.css">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="vung-navbar"></div>
+
+    <main class="khung-chinh">
+        <section class="dau-trang">
+            <div>
+                <p class="nhan-nho">Thư viện</p>
+                <h1>Tài liệu học tập</h1>
+                <p class="mo-ta-phu">Tìm kiếm, lọc, lưu trữ và chia sẻ tài liệu học tập theo phạm vi.</p>
+            </div>
+            <button type="button" class="nut-chinh" onclick="batTatFormTaiLieu()">+ Chia sẻ tài liệu</button>
+        </section>
+
+        <section id="khung-form-tl" class="the-hop" style="display:none;">
+            <div class="hang-tieu-de">
+                <h2 id="tieu-de-form-tl">Chia sẻ tài liệu</h2>
+                <button type="button" class="nut-icon" onclick="huyFormTaiLieu()">×</button>
+            </div>
+            <form id="form-tai-lieu" onsubmit="luuFormTaiLieu(event)">
+                <div class="nhom-form">
+                    <label for="tl-tieu-de">Tiêu đề tài liệu (3–100 ký tự)</label>
+                    <input type="text" id="tl-tieu-de" placeholder="Nhập tiêu đề tài liệu..." maxlength="100" required>
+                </div>
+                <div class="nhom-form">
+                    <label for="tl-url">Đường dẫn (URL http:// hoặc https://)</label>
+                    <input type="url" id="tl-url" placeholder="https://example.com" maxlength="500" required>
+                </div>
+                <div class="hang-2-cot">
+                    <div class="nhom-form">
+                        <label for="tl-danh-muc">Danh mục</label>
+                        <select id="tl-danh-muc">
+                            <option value="taiLieu">Tài liệu đọc</option>
+                            <option value="video">Video hướng dẫn</option>
+                            <option value="congCu">Công cụ / Phần mềm</option>
+                        </select>
+                    </div>
+                    <div class="nhom-form">
+                        <label for="tl-pham-vi">Phạm vi hiển thị</label>
+                        <select id="tl-pham-vi">
+                            <option value="congKhai">Công khai (Mọi người)</option>
+                            <option value="banBe">Chỉ bạn bè</option>
+                            <option value="riengTu">Chỉ mình tôi</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="nhom-form">
+                    <label for="tl-mo-ta">Mô tả ngắn (10–500 ký tự)</label>
+                    <textarea id="tl-mo-ta" rows="3" placeholder="Mô tả ngắn gọn nội dung tài liệu..." maxlength="500" required></textarea>
+                </div>
+                <div class="hanh-dong-form">
+                    <button type="button" class="nut-phu" onclick="huyFormTaiLieu()">Hủy</button>
+                    <button type="submit" class="nut-chinh" id="nut-luu-tl">Gửi duyệt</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="thanh-loc">
+            <input type="search" id="loc-tim-tl" placeholder="Tìm kiếm tài liệu..." maxlength="100">
+            <select id="loc-danh-muc">
+                <option value="tatCa">Tất cả danh mục</option>
+                <option value="taiLieu">Tài liệu đọc</option>
+                <option value="video">Video hướng dẫn</option>
+                <option value="congCu">Công cụ / Phần mềm</option>
+            </select>
+            <select id="loc-pham-vi">
+                <option value="tatCa">Tất cả phạm vi</option>
+                <option value="congKhai">Công khai</option>
+                <option value="banBe">Bạn bè</option>
+                <option value="riengTu">Chỉ mình tôi</option>
+                <option value="cuaToi">Tài liệu của tôi</option>
+            </select>
+            <select id="loc-sap-xep">
+                <option value="moiNhat">Mới nhất</option>
+                <option value="cuNhat">Cũ nhất</option>
+            </select>
+        </section>
+
+        <section id="ds-tai-lieu" class="luoi-tai-lieu"></section>
+    </main>
+
+    <script src="js/duLieu.js"></script>
+    <script src="js/taiKhoan.js"></script>
+    <script src="js/tailieu.js"></script>
+</body>
+</html>
