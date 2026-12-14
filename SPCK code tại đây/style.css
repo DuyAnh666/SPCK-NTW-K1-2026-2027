@@ -107,7 +107,7 @@ nav a:hover {
     border-color: #cbd5e1;
     cursor: pointer;
 }
-.user-content {
+#user-content {
     display: none;
     position: absolute;
     top: 42px;
@@ -389,6 +389,44 @@ section {
     font-size: 14px;
     color: #0f172a;
 }
+#question-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+.thaoLuan-card {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 20px 24px;
+}
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+.card-header-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14.5px;
+    color: #0f172a;
+}
+.thaoLuan-card-action:hover {
+    background-color: #0f172a;
+}
+.card-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 8px;
+}
+.card-body {
+    font-size: 15px;
+    color: #334155;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #f1f5f9;
+}
 @media (max-width: 768px) {
     .toggle-header {
         display: block
@@ -429,7 +467,7 @@ section {
     #name-user {
         width: 100%;
     }
-    .user-content {
+    #user-content {
         width: 100%;
     }
     #question-post {
@@ -559,6 +597,56 @@ section {
     color: #0f172a;
 }
 
+#pending-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.pending-item {
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 22px 26px;
+    display: flex;
+    flex-direction: column;
+    margin-top: 8px;
+}
+.pending-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 8px;
+}
+
+.pending-author {
+    font-size: 15px;
+    color: #475569;
+    margin-bottom: 18px;
+}
+.pending-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.pending-actions .filter-btn:hover {
+    background-color: #f8fafc;
+    cursor: pointer;
+}
+.pending-detail-box {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid #f1f5f9;
+}
+.pending-note-box {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid #f1f5f9;
+}
+.note-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 12px;
+}
 @media (max-width: 768px) {
     .admin-panel {
         padding: 20px;
