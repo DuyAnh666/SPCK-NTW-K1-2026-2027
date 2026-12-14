@@ -5,10 +5,63 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cá nhân</title>
+    <link rel="stylesheet" href="./css/style.css">
     <link rel="stylesheet" href="./css/canhan.css">
 </head>
 
 <body>
+
+    <header>
+        <div class="content-header">
+            <div class="title-header">
+                Learning2ne1
+            </div>
+
+            <div class="toggle-header">
+                O
+            </div>
+
+            <nav>
+                <ul>
+                    <li><a href="index.html">Thảo luận</a></li>
+                    <li><a href="tailieu.html">Tài liệu</a></li>
+                    <li><a href="canhan.html" class="isIn">Cá nhân</a></li>
+                    <li><a id="admin-link" href="admin.html" style="display: none;">Quản trị</a></li>
+                    <li>
+                        <input type="button" value="Đăng Nhập" id="login-btn">
+                    </li>
+
+                    <li id="user">
+                        <p id="name-user"></p>
+                        <div id="user-content">
+
+                            <div class="notification">
+                                <input type="button" value="Thông báo">
+                                <div class="pre-notification">
+                                    <div class="panel-title-row">
+                                        <strong>Thông báo</strong>
+                                    </div>
+                                    <div class="detail-pre-notification">Chưa có thông báo nào</div>
+                                    <input type="button" class="view-all" value="Xem tất cả">
+                                </div>
+                            </div>
+
+                            <div class="profile">
+                                <input type="button" value="Hồ sơ">
+                                <div class="pre-profile">
+                                    <a href="#" id="profile-menu-btn">Chỉnh sửa hồ sơ</a>
+                                    <a href="#" id="change-password-btn">Đổi mật khẩu</a>
+                                </div>
+                            </div>
+
+                            <input type="button" id="logout-btn" value="Đăng xuất">
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
     <div class="tongQuan">
         <div>
             <h3>Không gian cá nhân</h3>
@@ -22,7 +75,7 @@
         <button id="ban-be">Bạn bè</button>
     </div> <br>
     <!-- Khối tổng quan -->
-    <div class="khoi-tong-quan"> 
+    <div class="khoi-tong-quan">
         <!-- Khối thống kê số bài viết -->
         <div class="thongke1">
             <div class="thongke11">
@@ -42,7 +95,7 @@
         </div> <br> <br>
 
         <!-- Khối thống kê cột bài viết -->
-        <div class="thongke2"> 
+        <div class="thongke2">
             <div class="thongke22">
                 <h3>Chủ đề riêng tư</h3>
             </div>
@@ -61,9 +114,9 @@
         </div> <br>
 
         <div class="tongQuan">
-        <h3>Nội dung chờ duyệt/ Cần chỉnh sửa</h3>
+            <h3>Nội dung chờ duyệt/ Cần chỉnh sửa</h3>
+        </div>
     </div>
-    </div> 
 
     <!-- Khối đã lưu -->
 
@@ -90,18 +143,18 @@
                     <!-- Lưu trữ lời mời đang chờ -->
                 </div>
             </div>
-            
+
             <div class="item">
                 <p>Bạn bè của tôi</p>
                 <div class="vung-chua-noi-dung-da-luu">
                     <!-- Lưu trữ danh sách bạn bè -->
                 </div>
             </div>
-            
+
         </div>
-        
+
     </div>
-    
+
     <script src="./script/canhan.js"></script>
 </body>
 
