@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Đăng nhập & Đăng ký</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        #dangNhap, #dangKy {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            padding: 25px;
+            width: 350px;
+        }
+        #dangNhap p{
+            margin-bottom: 12px;   
+        }
+        #dangKy {
+            display: none;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 18px;
+            color: #0f172a;
+        }
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+        input[type="button"] {
+            width: 100%;
+            padding: 10px;
+            background-color: #4f46e5;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+        p {
+            text-align: center;
+            font-size: 14px;
+            color: #475569;
+        }
+        a {
+            color: #4f46e5;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div id="dangNhap">
+        <h2>Đăng nhập</h2>
+        <p>Tài khoản demo: <strong>admin</strong> / <strong>123</strong> ; <strong>dat</strong> / <strong>123</strong> ; <strong>duyanh</strong> / <strong>123</strong></p>
+        <input type="text" id="login-username" placeholder="Tên đăng nhập">
+        <input type="password" id="login-password" placeholder="Mật khẩu">
+        <input type="button" id="btn-dang-nhap" value="Đăng nhập">
+        <p>Bạn chưa có tài khoản? <a href="#" id="link-to-dangky">Đăng ký</a></p>
+    </div>
+
+    <div id="dangKy">
+        <h2>Đăng ký</h2>
+
+        <input type="text" id="reg-fullname" placeholder="Tên hiển thị">
+        <input type="text" id="reg-username" placeholder="Tên đăng nhập">
+        <input type="password" id="reg-password" placeholder="Mật khẩu">
+        <input type="password" id="reg-confirm" placeholder="Xác nhận mật khẩu">
+        <input type="button" id="btn-dang-ky" value="Đăng ký">
+
+        <p>Đã có tài khoản? <a href="#" id="link-to-dangnhap">Đăng nhập</a></p>
+    </div>
+
+    <script>
+        var user = [];
+        var currentUser = null;
+        var dsUser = localStorage.getItem("dsTaiKhoan");
+        if (dsUser != null) {
+            user = JSON.parse(dsUser);
+        } else {
+            user = [
+                { hoTen: "Quản trị viên", tenDN: "admin", matKhau: "123", vaiTro: "admin", trangThai: 0, banBe: [], loiMoi: [], daLuu: [] },
+                { hoTen: "Trần Quốc Đạt", tenDN: "dat", matKhau: "123", vaiTro: "user", trangThai: 0, banBe: [], loiMoi: [], daLuu: [] },
+                { hoTen: "Trần Duy Anh", tenDN: "duyanh", matKhau: "123", vaiTro: "user", trangThai: 0, banBe: [], loiMoi: [], daLuu: [] },
+            ];
+            localStorage.setItem("dsTaiKhoan", JSON.stringify(user));
+        }
+
+        var boxDangNhap = document.getElementById("dangNhap");
+        var boxDangKy = document.getElementById("dangKy");
+        var linkToDangKy = document.getElementById("link-to-dangky");
+        var linkToDangNhap = document.getElementById("link-to-dangnhap");
+
+        linkToDangKy.onclick = function () {
+            boxDangKy.style.display = "block";
+            boxDangNhap.style.display = "none";
+        };
+        linkToDangNhap.onclick = function () {
+            boxDangKy.style.display = "none";
+            boxDangNhap.style.display = "block";
+        };
+
+        var btnDangKy = document.getElementById("btn-dang-ky");
+        btnDangKy.onclick = function () {
+            var tenHienThi = document.getElementById("reg-fullname");
+            var tenDangNhap = document.getElementById("reg-username");
+            var password = document.getElementById("reg-password");
+            var confirmPass = document.getElementById("reg-confirm");
+
+            if (tenHienThi.value == "" || tenDangNhap.value == "" || password.value == "" || confirmPass.value == "") {
+                alert("Vui lòng nhập đầy đủ thông tin!");
+                return;
+            }
+            if (password.value != confirmPass.value) {
+                alert("Mật khẩu xác nhận không khớp!");
+                return;
+            }
+
+            for (var i = 0; i < user.length; i++) {
+                if (user[i].tenDN == tenDangNhap.value) {
+                    alert("Tên đăng nhập đã tồn tại!");
+                    return;
+                }
+            }
+
+            var newUser = {
+                hoTen: tenHienThi.value,
+                tenDN: tenDangNhap.value,
+                matKhau: password.value,
+                vaiTro: "user",
+                trangThai: 0,
+                banBe: [],
+                loiMoi: [],
+                daLuu: []
+            };
+            user.push(newUser);
+
+            localStorage.setItem("dsTaiKhoan", JSON.stringify(user));
+            localStorage.setItem("currentUser", JSON.stringify(newUser));
+
+            alert("Đăng ký thành công!");
+            window.location = "index.html";
+        };
+
+        var btnDangNhap = document.getElementById("btn-dang-nhap");
+        btnDangNhap.onclick = function () {
+            var tenDangNhap = document.getElementById("login-username");
+            var password = document.getElementById("login-password");
+
+            if (tenDangNhap.value == "" || password.value == "") {
+                alert("Vui lòng nhập tên đăng nhập và mật khẩu!");
+                return;
+            }
+
+            var timThay = null;
+            for (var i = 0; i < user.length; i++) {
+                if (user[i].tenDN == tenDangNhap.value && user[i].matKhau == password.value) {
+                    timThay = user[i];
+                    break;
+                }
+            }
+
+            if (timThay == null) {
+                alert("Sai tên đăng nhập hoặc mật khẩu!");
+            }
+            else if (timThay.trangThai == 1) {
+                alert("Tài khoản của bạn đã bị khóa!");
+            } 
+            else {
+                localStorage.setItem("currentUser", JSON.stringify(timThay));
+                alert("Đăng nhập thành công!");
+                window.location = "index.html";
+            }
+        };
+    </script>
+</body>
+</html>
