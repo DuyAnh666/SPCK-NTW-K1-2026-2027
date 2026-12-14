@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Thảo luận</title>
-    <link rel="stylesheet" href="./css/thaoluan.css">
+    <link rel="stylesheet" href="./css/tailieu.css">
 </head>
 
 <body>
@@ -20,28 +20,28 @@
         </div>
     </div> <br>
     <div class="tongQuan thanh-loc">
-        <input type="text" placeholder="Tìm kiếm tài liệu...">
-        <select name="" id="">
-            <option value="">Tất cả danh mục</option>
-            <option value="">Tài liệu đọc</option>
-            <option value="">Video hướng dẫn</option>
-            <option value="">Công cụ/ Phần mềm</option>
+        <input type="text" placeholder="Tìm kiếm tài liệu..." id="tim-kiem-tai-lieu">
+        <select name="" id="loc-danh-muc">
+            <option value="Tất cả danh mục">Tất cả danh mục</option>
+            <option value="Tài liệu đọc">Tài liệu đọc</option>
+            <option value="Video hướng dẫn">Video hướng dẫn</option>
+            <option value="Công cụ phần mềm">Công cụ Phần mềm</option>
         </select>
-        <select name="" id="">
-            <option value="">Tất cả phạm vi</option>
-            <option value="">Công khai</option>
-            <option value="">Bạn bè</option>
-            <option value="">Chỉ mình tôi</option>
-            <option value="">Tài liệu của tôi</option>
+        <select name="" id="loc-pham-vi">
+            <option value="Tất cả phạm vi">Tất cả phạm vi</option>
+            <option value="Công khai">Công khai</option>
+            <option value="Bạn bè">Bạn bè</option>
+            <option value="Chỉ mình tôi">Chỉ mình tôi</option>
+            <option value="Tài liệu của tôi">Tài liệu của tôi</option>
         </select>
-        <select name="" id="">
-            <option value="">Mới nhất</option>
-            <option value="">Cũ nhất</option>
+        <select name="" id="loc-sap-xep">
+            <option value="Mới nhất">Mới nhất</option>
+            <option value="Cũ nhất">Cũ nhất</option>
         </select>
     </div> <br>
     <div class="form-them-tai-lieu" style="gap: 10px">
         <h2>Chia sẻ tài liệu</h2> <br>
-        <form action="">
+        <form action="" id="form-tao-tai-lieu">
             <label for="tieu-de-tai-lieu">Tiêu đề tài liệu</label> <br>
             <input type="text" placeholder="Nhập tiêu đề tài liệu" id="tieu-de-tai-lieu" class="input"> <br>
             <label for="duong-dan-tai-lieu">Đường dẫn (URL)</label> <br>
@@ -50,18 +50,18 @@
                 <div>
                     <label for="loai-tai-lieu">Danh mục</label><br>
                     <select name="" id="loai-tai-lieu" class="danh-muc">
-                        <option value="">Tài liệu đọc</option>
-                        <option value="">Video hướng dẫn</option>
-                        <option value="">Công cụ phần mềm</option>
+                        <option value="Tài liệu đọc">Tài liệu đọc</option>
+                        <option value="Video hướng dẫn">Video hướng dẫn</option>
+                        <option value="Công cụ phần mềm">Công cụ phần mềm</option>
                     </select>
                 </div>
 
                 <div>
                     <label for="pham-vi-tai-lieu">Phạm vi hiển thị</label><br>
                     <select name="" id="pham-vi-tai-lieu" class="pham-vi">
-                        <option value="">Công khai</option>
-                        <option value="">Bạn bè</option>
-                        <option value="">Chỉ mình tôi</option>
+                        <option value="Công khai">Công khai</option>
+                        <option value="Bạn bè">Bạn bè</option>
+                        <option value="Chỉ mình tôi">Chỉ mình tôi</option>
                     </select>
                 </div>
 
@@ -69,15 +69,17 @@
             <label for="mo-ta-tai-lieu">Mô tả ngắn</label><br>
             <textarea name="" id="mo-ta-tai-lieu" class="input"></textarea> <br>
 
-            <input type="submit" value="Gửi duyệt" class="input">
+            <input type="submit" value="Gửi duyệt" class="input" id="gui-duyet">
             <input type="button" value="Hủy" class="input" id="huy-form">
         </form>
     </div>
-    <div>
+
+
+    <div id="ds-tai-lieu">
         <!-- Lưới hiển thị danh mục tài liệu -->
     </div>
 
-    <script src="./script/thaoluan.js"></script>
+    <script src="./script/tailieu.js"></script>
 </body>
 
 </html>
