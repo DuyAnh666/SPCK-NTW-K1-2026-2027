@@ -30,7 +30,6 @@ function veNavbar(trangHienTai) {
                                 <span>▾</span>
                             </button>
                             <div class="hop-menu-tk">
-                                <a href="canhan.html?tab=hoSo">Hồ sơ của tôi</a>
                                 <button type="button" onclick="moFormSuaHoSo()">Chỉnh sửa hồ sơ</button>
                                 <button type="button" onclick="moFormDoiMatKhau()">Đổi mật khẩu</button>
                                 <button type="button" class="nut-nguy-hiem" onclick="dangXuat()">Đăng xuất</button>

@@ -15,45 +15,29 @@
             <div>
                 <p class="nhan-nho">Không gian cá nhân</p>
                 <h1>Trang cá nhân</h1>
-                <p class="mo-ta-phu">Quản lý bài viết, thống kê, nội dung đã lưu, bạn bè và hồ sơ của bạn.</p>
+                <p class="mo-ta-phu">Quản lý thông tin cá nhân, thống kê, nội dung đã lưu và bạn bè của bạn.</p>
             </div>
         </section>
+
+        <div id="thong-tin-ca-nhan"></div>
 
         <div class="thanh-subtab">
             <button type="button" class="nut-phu dang-chon" data-tab="tongQuan" onclick="chuyenSubTabCaNhan('tongQuan')">Tổng quan</button>
             <button type="button" class="nut-phu" data-tab="daLuu" onclick="chuyenSubTabCaNhan('daLuu')">Đã lưu</button>
             <button type="button" class="nut-phu" data-tab="banBe" onclick="chuyenSubTabCaNhan('banBe')">Bạn bè</button>
-            <button type="button" class="nut-phu" data-tab="hoSo" onclick="chuyenSubTabCaNhan('hoSo')">Hồ sơ</button>
         </div>
 
         <!-- Sub-tab 1: Tổng quan -->
         <section class="khung-subtab dang-hien" id="subtab-tongQuan">
             <div class="luoi-the-so">
-                <div class="the-so"><strong id="so-bai-rieng-tu">0</strong><span>Bài viết riêng tư</span></div>
-                <div class="the-so"><strong id="so-bai-cong-dong">0</strong><span>Bài viết cộng đồng</span></div>
-                <div class="the-so"><strong id="so-bl-dong-gop">0</strong><span>Bình luận đóng góp</span></div>
+                <div class="the-so"><strong id="so-bai-cua-toi">0</strong><span>Bài thảo luận của tôi</span></div>
+                <div class="the-so"><strong id="so-tl-cua-toi">0</strong><span>Tài liệu đã chia sẻ</span></div>
+                <div class="the-so"><strong id="so-da-luu">0</strong><span>Nội dung đã lưu</span></div>
             </div>
 
-            <div class="hang-2-cot">
-                <div class="the-hop">
-                    <h3 style="margin-bottom:0.75rem;">Thống kê chủ đề riêng tư</h3>
-                    <div id="bang-chu-de-rieng-tu"></div>
-                </div>
-                <div class="the-hop">
-                    <h3 style="margin-bottom:0.75rem;">Thống kê chủ đề cộng đồng</h3>
-                    <div id="bang-chu-de-cong-dong"></div>
-                </div>
-            </div>
-
-            <div class="hang-2-cot">
-                <div class="the-hop">
-                    <h3 style="margin-bottom:0.5rem;">Bài viết riêng tư của tôi</h3>
-                    <ul class="ds-gon" id="ds-bai-rieng-tu"></ul>
-                </div>
-                <div class="the-hop">
-                    <h3 style="margin-bottom:0.5rem;">Thảo luận đã tham gia</h3>
-                    <ul class="ds-gon" id="ds-thao-luan-tham-gia"></ul>
-                </div>
+            <div class="the-hop">
+                <h3 style="margin-bottom:0.75rem;">Thống kê bài viết theo chủ đề</h3>
+                <div id="bang-thong-ke-chu-de"></div>
             </div>
 
             <div class="the-hop">
@@ -90,11 +74,6 @@
                     </div>
                 </div>
             </div>
-        </section>
-
-        <!-- Sub-tab 4: Hồ sơ -->
-        <section class="khung-subtab" id="subtab-hoSo">
-            <div id="vung-ho-so"></div>
         </section>
     </main>
 

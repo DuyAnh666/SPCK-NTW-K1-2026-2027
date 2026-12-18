@@ -1,12 +1,55 @@
+var dataCurrentUser = localStorage.getItem("currentUser");
+var currentUser = null;
+if (dataCurrentUser !== null && dataCurrentUser !== "" && dataCurrentUser !=="undefined"){
+    currentUser = JSON.parse(dataCurrentUser);
+}
+
+var loginBtn = document.getElementById("login-btn");
+if (currentUser === null) {
+    loginBtn.onclick = function () {
+        window.location = "login.html";
+    };
+} else {
+    loginBtn.style.display = "none";
+    document.getElementById("user").style.display = "block";
+
+    var nameUser = document.getElementById("name-user");
+    nameUser.textContent = currentUser.hoTen;
+
+    nameUser.onclick = function () {
+        var menuUser = document.getElementById("user-content");
+        if (menuUser.style.display === "block") {
+            menuUser.style.display = "none";
+        } else {
+            menuUser.style.display = "block";
+        }
+    };
+
+    document.getElementById("logout-btn").onclick = function () {
+        localStorage.removeItem("currentUser");
+        window.location = "tailieu.html";
+    };
+
+    if (currentUser.vaiTro === "admin") {
+        document.getElementById("admin-link").style.display = "block";
+    }
+}
+
 var themTaiLieu = document.getElementById("them-tai-lieu");
 var huyForm = document.getElementById("huy-form");
 var formThemTaiLieu = document.querySelector(".form-them-tai-lieu");
 
 function hienThiForm() {
+    if (currentUser === null){
+        alert("Vui lòng đăng nhập để chia sẻ tài liệu");
+        return;
+    }
     formThemTaiLieu.style.display = "block";  
 };
 function anForm(){
     formThemTaiLieu.style.display = "none";
+    idDangSua = null;
+    formTaoTaiLieu.reset();
 };
 
 themTaiLieu.addEventListener("click", hienThiForm);
@@ -20,7 +63,9 @@ var dsTaiLieu = [];
 if (duLieuCu !== null){
     dsTaiLieu = JSON.parse(duLieuCu);
 }
+var idDangSua = null;
 
+// Tạo tài liệu mới
 formTaoTaiLieu.addEventListener("submit", function(e) {
     e.preventDefault(); // chặn trình duyệt tải trang
 
@@ -34,18 +79,36 @@ formTaoTaiLieu.addEventListener("submit", function(e) {
         alert("Vui lòng nhập đầy đủ tiêu đề, đường dẫn, mô tả");
         return;
     }
+    if (idDangSua !== null){
+        for (var i = 0; i < dsTaiLieu.length; i++){
+            if (dsTaiLieu[i].id === idDangSua) {
+                dsTaiLieu[i].tieuDe = tieuDe;
+                dsTaiLieu[i].url = url;
+                dsTaiLieu[i].loaiTaiLieu = loaiTaiLieu;
+                dsTaiLieu[i].phamViTaiLieu = phamViTaiLieu;
+                dsTaiLieu[i].moTaTaiLieu = moTaTaiLieu;
+                break;
+            };
 
-    var taiLieuMoi = {
-        id: Date.now(),
-        tieuDe: tieuDe,
-        url: url,
-        loaiTaiLieu: loaiTaiLieu,
-        phamViTaiLieu: phamViTaiLieu,
-        moTaTaiLieu: moTaTaiLieu,
-        ngayTao: Date.now()
-    };
+            
+        };
+        idDangSua = null;
+    } else {
+            var taiLieuMoi = {
+            id: Date.now(),
+            tieuDe: tieuDe,
+            url: url,
+            loaiTaiLieu: loaiTaiLieu,
+            phamViTaiLieu: phamViTaiLieu,
+            moTaTaiLieu: moTaTaiLieu,
+            ngayTao: Date.now(),
+            tacGia: currentUser.tenDN,
+            tenTacGia: currentUser.hoTen
+            };
 
-    dsTaiLieu.unshift(taiLieuMoi);
+            dsTaiLieu.unshift(taiLieuMoi);
+        };
+
     localStorage.setItem("l21_taiLieu", JSON.stringify(dsTaiLieu));
 
     formTaoTaiLieu.reset();
@@ -59,6 +122,7 @@ var oLocDanhMuc = document.getElementById('loc-danh-muc');
 var oLocPhamVi = document.getElementById('loc-pham-vi');
 var oLocSapXep = document.getElementById('loc-sap-xep');
 
+// Hàm vẽ danh sách tài liệu
 function veDsTaiLieu(){
     var tuKhoa = oTimKiem.value.trim().toLowerCase();
     var danhMucLoc = oLocDanhMuc.value;
@@ -98,16 +162,36 @@ function veDsTaiLieu(){
         return;
     }
 
+
     // In tài liệu ra giao diện
     var html = "";
     for (var i = 0; i < dsLoc.length; i++){
         var tl = dsLoc[i];
+        var chuNutLuu = "Lưu";
+        if(kiemTraDaLuu(tl.id) === true){
+            chuNutLuu = "Bỏ lưu";
+        }
+        var tenTG = "Ẩn danh";
+        if(tl.tenTacGia){
+            tenTG = tl.tenTacGia;
+        }
+
+        var nutQuanLy = "";
+        if (currentUser !== null && (currentUser.tenDN === tl.tacGia || currentUser.vaiTro === "admin")) {
+            nutQuanLy = `
+            <button type="button" onclick="suaTaiLieu(${tl.id})">Sửa</button>
+            <button type="button" onclick="xoaTaiLieu(${tl.id})">Xóa</button>
+            `
+        }
         html += `
         <div>
             <p>Danh mục: ${tl.loaiTaiLieu} | Phạm vi: ${tl.phamViTaiLieu}</p>
             <h3>Tiêu đề: ${tl.tieuDe}</h3>
             <p>Mô tả: ${tl.moTaTaiLieu}</p>
             <a href="${tl.url}" target="_blank">Mở tài liệu</a>
+            ${nutQuanLy}
+            <button type="button" onclick="luuTaiLieu(${tl.id})">${chuNutLuu}</button>
+            <p>Tác giả: ${tenTG}</p>
         </div>
         `;
     }
@@ -118,5 +202,90 @@ oTimKiem.addEventListener("input", veDsTaiLieu);
 oLocDanhMuc.addEventListener("change", veDsTaiLieu);
 oLocPhamVi.addEventListener("change", veDsTaiLieu);
 oLocSapXep.addEventListener("change", veDsTaiLieu);
+
+// Hàm xóa tài liệu
+function xoaTaiLieu(id){
+    if (confirm("Bạn có chắc muốn xóa tài liệu này không?") === false){
+    return;
+    };
+
+    for (var i = 0; i<dsTaiLieu.length; i++){
+        if (dsTaiLieu[i].id === id){
+            dsTaiLieu.splice(i, 1);
+            break;
+        }
+    }
+    localStorage.setItem("l21_taiLieu", JSON.stringify(dsTaiLieu));
+    veDsTaiLieu();
+
+}
+// Hàm sửa tài liệu
+function suaTaiLieu(id){
+    for (var i = 0; i< dsTaiLieu.length; i++){
+        if (dsTaiLieu[i].id === id){
+            var tl = dsTaiLieu[i];
+
+            document.getElementById("tieu-de-tai-lieu").value = tl.tieuDe;
+            document.getElementById("duong-dan-tai-lieu").value = tl.url;
+            document.getElementById("loai-tai-lieu").value = tl.loaiTaiLieu;
+            document.getElementById("pham-vi-tai-lieu").value = tl.phamViTaiLieu;
+            document.getElementById("mo-ta-tai-lieu").value = tl.moTaTaiLieu;
+
+            idDangSua = id;
+            hienThiForm();
+            break;
+        }
+        
+        
+    }
+};
+
+// Hàm kiểm tra tài liệu đã lưu chưa
+function kiemTraDaLuu(id){
+    if (currentUser === null){
+        return false;
+    } 
+    var maLuu = "tl_" + id;
+    for (var i = 0; i<currentUser.daLuu.length; i++){
+        if (currentUser.daLuu[i] === maLuu){
+            return true;
+        }
+    }
+    return false;
+}
+
+// Hàm lưu tài liệu
+function luuTaiLieu(id){
+    if (currentUser === null){
+        alert("Vui lòng đăng nhập để lưu tài liệu");
+        return;
+    }
+    var maLuu ="tl_" +id;
+    var viTri = -1;
+    for (var i = 0; i< currentUser.daLuu.length; i++){
+        if (currentUser.daLuu[i] === maLuu){
+            viTri = i;
+            break;
+        }
+    }
+    if (viTri !== -1){
+        currentUser.daLuu.splice(viTri, 1);
+    } else{
+        currentUser.daLuu.push(maLuu);
+    }
+    localStorage.setItem("currentUser", JSON.stringify(currentUser));
+    var dataTaiKhoan = localStorage.getItem("dsTaiKhoan");
+    if (dataTaiKhoan!== null){
+        var dsTaiKhoan = JSON.parse(dataTaiKhoan);
+        for (var i = 0; i< dsTaiKhoan.length; i++){
+            if (dsTaiKhoan[i].tenDN === currentUser.tenDN){
+                dsTaiKhoan[i].daLuu = currentUser.daLuu;
+                break;
+            }
+        }
+        localStorage.setItem("dsTaiKhoan", JSON.stringify(dsTaiKhoan));
+    }
+    veDsTaiLieu();
+}
 
 veDsTaiLieu();
