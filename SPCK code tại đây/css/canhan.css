@@ -11,8 +11,8 @@
 }
 
 .tongQuan h3 {
-    font-size: 13px;
-    color: #4f46e5;
+    font-size: 15px;
+    color: #3b82f6;
     margin-bottom: 6px;
 }
 
@@ -46,9 +46,9 @@
 }
 
 .tab-dieu-huong > button:hover {
-    background-color: #4f46e5;
+    background-color: #3b82f6;
     color: #ffffff;
-    border-color: #4f46e5;
+    border-color: #3b82f6;
 }
 
 /* Khối tổng quan */
@@ -73,11 +73,6 @@
     border-radius: 16px;
 }
 
-.the-thong-ke h2 {
-    color: #4f46e5;
-    margin-bottom: 6px;
-}
-
 
 /* Khối đã lưu & bạn bè */
 .khoi-da-luu,
@@ -94,14 +89,15 @@
     margin: 10px 0;
 }
 
-#nut-tim-ban {
+#nut-tim-ban, .nut-bam {
     height: 38px;
     border-radius: 8px;
-    background-color: #4f46e5;
+    background-color: #3b82f6;
     color: #ffffff;
     border: none;
     cursor: pointer;
     font-weight: 600;
+    padding: 10px;
 }
 
 .khung-danh-sach {

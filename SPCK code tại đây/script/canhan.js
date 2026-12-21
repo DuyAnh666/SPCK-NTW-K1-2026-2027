@@ -119,25 +119,6 @@ function veTongQuan(){
         }
     }
 
-    for (var i = 0; i<dsTaiLieu.length;i++){
-        var tl = dsTaiLieu[i];
-        if(tl.tacGia === currentUser.tenDN && (tl.duyet === "choDuyet" || tl.duyet === "canSua")){
-            var trangThai = "Chờ duyệt";
-            if (tl.duyet === "canSua"){
-                trangThai = "Cần chỉnh sửa"
-            }
-            var ghiChu ="";
-            if (tl.ghiChuAdmin){
-                ghiChu = "<p>Ghi chú Admin: " + tl.ghiChuAdmin + "</p>";
-            }
-            htmlChoDuyet +=`
-                <div>
-                    <p>Tài liệu ${tl.tieuDe} - ${trangThai}</p>
-                    ${ghiChu}
-                </div>
-            `;
-        }
-    }
     if (htmlChoDuyet ===""){
         htmlChoDuyet = "<p>Không có nội dung nào đang chờ duyệt.</p>"
     }
@@ -163,7 +144,7 @@ function veDaLuu(){
                     <p>Tài liệu: ${tl.tieuDe} (${tl.danhMuc})</p>
                     <p>Mô tả: ${tl.moTa}</p>
                     <a href="${tl.url}" target="_blank">Mở tài liệu</a>
-                    <button type="button" onclick="boLuu('${maLuu}')">Bỏ lưu</button>
+                    <button type="button" class="nut-bam" onclick="boLuu('${maLuu}')">Bỏ lưu</button>
                 </div>
             `;
         }
@@ -177,7 +158,7 @@ function veDaLuu(){
                 <div>
                     <p>Bài thảo luận: ${bv.tieuDe}</p>
                     <p>Mô tả: ${bv.noiDung}</p>
-                    <button type="button" onclick="boLuu('${maLuu}')">Bỏ lưu</button>
+                    <button type="button"  class="nut-bam" onclick="boLuu('${maLuu}')">Bỏ lưu</button>
                 </div>
             `;
         }
@@ -258,8 +239,8 @@ function veBanBe(){
             htmlLoiMoi += `
                 <div>
                     <p>${nguoiGui.hoTen}</p>
-                    <button type="button" onclick="chapNhan('${tenGui}')">Chấp nhận</button>
-                    <button type="button" onclick="tuChoi('${tenGui}')">Từ chối</button>
+                    <button type="button" class="nut-bam" onclick="chapNhan('${tenGui}')">Chấp nhận</button>
+                    <button type="button" class="nut-bam" onclick="tuChoi('${tenGui}')">Từ chối</button>
                 </div>
             `;
         }
@@ -278,7 +259,7 @@ function veBanBe(){
             htmlBanBe +=`
                 <div>
                     <p>${ban.hoTen}</p>
-                    <button type="button" onclick="huyKetBan('${tenBan}')">Hủy kết bạn</button>
+                    <button type="button" class="nut-bam" onclick="huyKetBan('${tenBan}')">Hủy kết bạn</button>
                 </div>
             `;
         }
@@ -308,7 +289,7 @@ function timThanhVien(){
             continue;
         }
 
-        var nut = `<button type="button" onclick="guiLoiMoi('${tk.tenDN}')">Kết bạn</button>`;
+        var nut = `<button type="button" class="nut-bam" onclick="guiLoiMoi('${tk.tenDN}')">Kết bạn</button>`;
 
         if (toi.banBe.includes(tk.tenDN)){
             nut = "<span>Đã là bạn bè</span>";

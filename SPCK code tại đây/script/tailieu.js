@@ -104,7 +104,7 @@ formTaoTaiLieu.addEventListener("submit", function(e) {
             ngayTao: Date.now(),
             tacGia: currentUser.tenDN,
             tenTacGia: currentUser.hoTen,
-            duyet: "choDuyet",
+            duyet: "daDuyet",
             ghiChuAdmin: "",
             baoCao: {}
             };
@@ -132,10 +132,38 @@ function veDsTaiLieu(){
     var phamViLoc = oLocPhamVi.value;
     var sapXep = oLocSapXep.value;
 
-    // Lọc theo từ khóa, danh mục và phạm vi
+    // Lấy danh sách bạn bè mới nhất của người đang đăng nhập
+    var dsBanBeCuaToi = [];
+    if (currentUser !== null) {
+        var dataTK = localStorage.getItem("dsTaiKhoan");
+        if (dataTK !== null) {
+            var dsTK = JSON.parse(dataTK);
+            for (var j = 0; j < dsTK.length; j++) {
+                if (dsTK[j].tenDN === currentUser.tenDN) {
+                    dsBanBeCuaToi = dsTK[j].banBe;
+                    break;
+                }
+            }
+        }
+    }
+
+    // Lọc theo quyền xem, từ khóa, danh mục và phạm vi
     var dsLoc = [];
     for(var i = 0; i<dsTaiLieu.length; i++){
         var tl = dsTaiLieu[i];
+
+        if (tl.phamVi === "riengTu") {
+            if (currentUser === null || currentUser.tenDN !== tl.tacGia) {
+                continue;
+            }
+        } else if (tl.phamVi === "banBe") {
+            if (currentUser === null) {
+                continue;
+            }
+            if (currentUser.tenDN !== tl.tacGia && !dsBanBeCuaToi.includes(tl.tacGia)) {
+                continue;
+            }
+        }
 
         if (danhMucLoc !== "Tất cả danh mục" && tl.danhMuc !== danhMucLoc){
             continue;
@@ -186,8 +214,8 @@ function veDsTaiLieu(){
         var nutQuanLy = "";
         if (currentUser !== null && (currentUser.tenDN === tl.tacGia || currentUser.vaiTro === "admin")) {
             nutQuanLy = `
-            <button type="button" onclick="suaTaiLieu(${tl.id})">Sửa</button>
-            <button type="button" onclick="xoaTaiLieu(${tl.id})">Xóa</button>
+            <button type="button" class="nut-bam" onclick="suaTaiLieu(${tl.id})">Sửa</button>
+            <button type="button" class="nut-bam" onclick="xoaTaiLieu(${tl.id})">Xóa</button>
             `
         }
         var tenPhamVi = "Công khai";
@@ -203,7 +231,7 @@ function veDsTaiLieu(){
             <p>Mô tả: ${tl.moTa}</p>
             <a href="${tl.url}" target="_blank">Mở tài liệu</a>
             ${nutQuanLy}
-            <button type="button" onclick="luuTaiLieu(${tl.id})">${chuNutLuu}</button>
+            <button type="button" class="nut-bam" onclick="luuTaiLieu(${tl.id})">${chuNutLuu}</button>
             <p>Tác giả: ${tenTG}</p>
         </div>
         `;
