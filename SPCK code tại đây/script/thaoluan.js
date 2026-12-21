@@ -13,12 +13,6 @@ function veDsBaiViet() {
     var questionContent = document.getElementById("question-content");
     questionContent.innerHTML = "";
 
-    var dsTaiKhoan = [];
-    var dataTaiKhoan = localStorage.getItem("dsTaiKhoan");
-    if (dataTaiKhoan != null && dataTaiKhoan != "" && dataTaiKhoan != "undefined") {
-        dsTaiKhoan = JSON.parse(dataTaiKhoan);
-    }
-
     for (var i = 0; i < dsBaiViet.length; i++) {
         var bv = dsBaiViet[i];
         var hienThi = "none";
@@ -32,15 +26,10 @@ function veDsBaiViet() {
                     hienThi = "block";
                 } 
                 else {
-                    for (var j = 0; j < dsTaiKhoan.length; j++) {
-                        if (dsTaiKhoan[j].tenDN == bv.tacGia) {
-                            var dsBanBe = dsTaiKhoan[j].banBe;
-                            for (var k = 0; k < dsBanBe.length; k++) {
-                                if (dsBanBe[k] == currentUser.tenDN) {
-                                    hienThi = "block";
-                                    break;
-                                }
-                            }
+                    var dsBanBe = currentUser.banBe;
+                    for (var k = 0; k < dsBanBe.length; k++) {
+                        if (dsBanBe[k] == bv.tacGia) {
+                            hienThi = "block";
                             break;
                         }
                     }
@@ -53,8 +42,18 @@ function veDsBaiViet() {
             }
         }
 
+        var htmlBinhLuan = "";
+        var bl = bv.binhLuan;
+        for (var b = 0; b < bl.length; b++) {
+            htmlBinhLuan += `
+                <div class="comment-item">
+                    <strong>${bl[b].tenTacGia}:</strong> ${bl[b].noiDung}
+                </div>
+            `;
+        }
+
         var htmlBaiViet = `
-            <div class="thaoLuan-card" id="post-${bv.id}" style="display: ${hienThi};">
+            <div class="thaoLuan-card" id="thaoluan-${bv.id}" style="display: ${hienThi};">
                 <div class="card-header">
                     <div class="card-header-content">
                         <p><strong>${bv.tenTacGia}</strong></p>
@@ -65,6 +64,21 @@ function veDsBaiViet() {
                 </div>
                 <h3 class="card-title">${bv.tieuDe}</h3>
                 <p class="card-body">${bv.noiDung}</p>
+
+                <div class="card-reaction">
+                    <input type="button" value="Like (${bv.camXuc.like})" class="filter-btn" id="like-${bv.id}" onclick="bamLike(${bv.id})">
+                    <input type="button" value="Dislike (${bv.camXuc.dislike})" class="filter-btn" id="dislike-${bv.id}" onclick="bamDislike(${bv.id})">
+                </div>
+
+                <div class="card-comment">
+                    <div class="comment-input-box">
+                        <input type="text" placeholder="Viết bình luận..." id="comment-input-${bv.id}">
+                        <input type="button" value="Bình luận" class="filter-btn" id="comment-btn-${bv.id}" onclick="guiBinhLuan(${bv.id})">
+                    </div>
+                    <div class="comment-list" id="comment-list-${bv.id}">
+                        ${htmlBinhLuan}
+                    </div>
+                </div>
             </div>
         `;
         questionContent.insertAdjacentHTML("afterbegin", htmlBaiViet);
@@ -81,7 +95,12 @@ if (currentUser==null) {
     questionBtn.onclick = function(){
         alert("Vui lòng đăng nhập để đặt câu hỏi!");
     }
-
+    var filterBtns = document.querySelectorAll(".filter-btn");
+    for (var i = 0; i < filterBtns.length; i++) {
+        filterBtns[i].onclick = function(){
+            alert("Vui lòng đăng nhập để sử dụng tính năng này!");
+        }
+    }
 }
 else {
     var loginBtn = document.getElementById("login-btn");
@@ -115,7 +134,6 @@ else {
         questionPostBox.style.display = "none";
     };
 
-    var submitPost = document.getElementById("submitPost");
     function taoBaiViet(){
         var tieuDe = document.getElementById("title");
         var chuDe = document.getElementById("Tag");
@@ -131,7 +149,7 @@ else {
             chuDe: chuDe.value,
             phamVi: phamVi.value,
             duyet: "choDuyet",
-            camXuc: {},
+            camXuc: {like: 0, dislike: 0},
             baoCao: {},
             ghiChuAdmin: "",
             binhLuan: []
@@ -144,7 +162,53 @@ else {
         document.getElementById("question-post-box").style.display = "none";
         alert("Đã gửi bài viết chờ duyệt!");
     }
-    submitPost.onclick = taoBaiViet;
+    document.getElementById("thaoLuanForm").onsubmit = taoBaiViet;
+
+    function bamLike(id) {
+        for (var i = 0; i < dsBaiViet.length; i++) {
+            if (dsBaiViet[i].id == id) {
+                dsBaiViet[i].camXuc.like++;
+                localStorage.setItem("dsBaiViet", JSON.stringify(dsBaiViet));
+                document.getElementById("like-" + id).value = "Like (" + dsBaiViet[i].camXuc.like + ")";
+                break;
+            }
+        }
+    }
+    function bamDislike(id) {
+        for (var i = 0; i < dsBaiViet.length; i++) {
+            if (dsBaiViet[i].id == id) {
+                dsBaiViet[i].camXuc.dislike++;
+                localStorage.setItem("dsBaiViet", JSON.stringify(dsBaiViet));
+                document.getElementById("dislike-" + id).value = "Dislike (" + dsBaiViet[i].camXuc.dislike + ")";
+                break;
+            }
+        }
+    }
+
+    function guiBinhLuan(id) {
+        var input = document.getElementById("comment-input-" + id);
+        var noiDung = input.value.trim();
+        if (noiDung == "") {
+            alert("Vui lòng nhập nội dung bình luận!");
+            return;
+        }
+
+        for (var i = 0; i < dsBaiViet.length; i++) {
+            if (dsBaiViet[i].id == id) {
+                var binhLuanMoi = {
+                    tacGia: currentUser.tenDN,
+                    tenTacGia: currentUser.hoTen,
+                    noiDung: noiDung
+                };
+
+                dsBaiViet[i].binhLuan.push(binhLuanMoi);
+                localStorage.setItem("dsBaiViet", JSON.stringify(dsBaiViet));
+
+                input.value = "";
+                break;
+            }
+        }
+    }
 
     if (currentUser.vaiTro == "admin") {
         document.getElementById("admin-link").style.display = "block";

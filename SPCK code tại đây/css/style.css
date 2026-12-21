@@ -5,7 +5,7 @@
 }
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    font-size: 1.1em;
+    font-size: 17px;
     background-color: #f8fafc;
 }
 
@@ -367,7 +367,7 @@ section {
     display: flex;
     gap: 10px;
 }
-.filter-btn, #question-filter input[type="button"] {
+.filter-btn, .reset-btn {
     background-color: #ffffff;
     color: #475569;
     border: 1px solid #e2e8f0;
@@ -376,7 +376,7 @@ section {
     font-size: 14px;
     font-weight: 600;
 }
-.filter-btn:hover, #question-filter input[type="button"]:hover {
+.filter-btn:hover, .reset-btn:hover {
     background-color: #f8fafc;
     color: #0f172a;
     cursor: pointer;
@@ -627,10 +627,6 @@ section {
     flex-wrap: wrap;
     gap: 10px;
 }
-.pending-actions .filter-btn:hover {
-    background-color: #f8fafc;
-    cursor: pointer;
-}
 .pending-detail-box {
     margin-top: 18px;
     padding-top: 16px;
@@ -669,4 +665,35 @@ section {
     .detail-card {
         width: 96%;
     }
+}
+
+.card-reaction {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.card-comment {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.comment-input-box {
+    display: flex;
+    gap: 10px;
+}
+
+.comment-input-box input[type="text"] {
+    padding: 8px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    width: 100%;
+}
+
+.comment-list {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }

@@ -69,7 +69,7 @@ if (dataBaiViet != null && dataBaiViet != "" && dataBaiViet != "undefined") {
 var pendingList = document.getElementById("pending-list");
 function taoTheChoDuyet(baiViet) {
     var htmlItem = `
-        <div class="pending-item" id="${baiViet.id}">
+        <div class="pending-item" id="thaoluan-${baiViet.id}">
             <h3 class="pending-title">Bài thảo luận/Chia sẻ tài liệu</h3>
             <p class="pending-author">Tác giả: ${baiViet.tenTacGia}</p>
             <div class="pending-actions">
@@ -104,7 +104,7 @@ function taoTheChoDuyet(baiViet) {
             </div>
         </div>
     `;
-    pendingList.insertAdjacentHTML("afterbegin", htmlItem);
+    pendingList.insertAdjacentHTML("beforeend", htmlItem);
 }
 for (var i = 0; i < dsBaiViet.length; i++) {
     if (dsBaiViet[i].duyet == "choDuyet") {
@@ -113,7 +113,7 @@ for (var i = 0; i < dsBaiViet.length; i++) {
 }
 
 function xemChiTiet(id, btn) {
-    var item = document.getElementById(id);
+    var item = document.getElementById("thaoluan-" + id);
     var detailBox = item.querySelector(".pending-detail-box");
     if (detailBox.style.display == "none") {
         detailBox.style.display = "block";
@@ -131,24 +131,24 @@ function duyetBai(id) {
         }
     }
     localStorage.setItem("dsBaiViet", JSON.stringify(dsBaiViet));
-    var item = document.getElementById(id);
+    var item = document.getElementById("thaoluan-" + id);
     pendingList.removeChild(item);
     alert("Đã duyệt bài viết!");
 }
 function moKhungSua(id) {
-    var item = document.getElementById(id);
+    var item = document.getElementById("thaoluan-" + id);
     item.querySelector(".pending-note-box").style.display = "block";
 }
 
 function dongKhungSua(id) {
-    var item = document.getElementById(id);
+    var item = document.getElementById("thaoluan-" + id);
     var noteBox = item.querySelector(".pending-note-box");
     noteBox.style.display = "none";
     noteBox.querySelector("textarea").value = "";
 }
 
 function guiYeuCauSua(id) {
-    var item = document.getElementById(id);
+    var item = document.getElementById("thaoluan-" + id);
     var noiDungSua = item.querySelector("textarea").value;
     if (noiDungSua == "") {
         alert("Vui lòng nhập nội dung ghi chú yêu cầu sửa!");
@@ -169,12 +169,28 @@ function guiYeuCauSua(id) {
 function goBoBai(id) {
     for (var i = 0; i < dsBaiViet.length; i++) {
         if (dsBaiViet[i].id == id) {
-            dsBaiViet.splice(i, 1);
+            dsBaiViet.splice(i, 1);  
             break;
         }
     }
     localStorage.setItem("dsBaiViet", JSON.stringify(dsBaiViet));
-    var item = document.getElementById(id);
+    var item = document.getElementById("thaoluan-" + id);
     pendingList.removeChild(item);
     alert("Đã gỡ bỏ bài viết!");
 }
+
+var dsTaiKhoan = JSON.parse(localStorage.getItem("dsTaiKhoan"));
+var statUsers = document.getElementById("stat-users");
+statUsers.textContent = dsTaiKhoan.length;
+
+var soBaiDaDuyet = 0;
+var soBaiChoDuyet = 0;
+for (var i = 0; i < dsBaiViet.length; i++) {
+    if (dsBaiViet[i].duyet == "daDuyet") {
+        soBaiDaDuyet++;
+    } else if (dsBaiViet[i].duyet == "choDuyet") {
+        soBaiChoDuyet++;
+    }
+}
+document.getElementById("stat-approved").textContent = soBaiDaDuyet;
+document.getElementById("stat-pending").textContent = soBaiChoDuyet;
