@@ -56,7 +56,7 @@
     display: block;
 }
 
-.thongke1 {
+.hang-thong-ke {
     max-width: 980px;
     width: 100%;
     margin: 16px auto;
@@ -64,7 +64,7 @@
     gap: 20px;
 }
 
-.thongke11 {
+.the-thong-ke {
     flex: 1;
     height: 110px;
     padding: 18px 24px;
@@ -73,28 +73,11 @@
     border-radius: 16px;
 }
 
-.thongke11 h2 {
+.the-thong-ke h2 {
     color: #4f46e5;
     margin-bottom: 6px;
 }
 
-.thongke2 {
-    max-width: 980px;
-    width: 100%;
-    margin: 16px auto;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px 4%;
-}
-
-.thongke22 {
-    width: 30%;
-    min-height: 120px;
-    padding: 18px 24px;
-    background-color: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-}
 
 /* Khối đã lưu & bạn bè */
 .khoi-da-luu,
@@ -111,8 +94,7 @@
     margin: 10px 0;
 }
 
-.khoi-da-luu input[type="submit"],
-.khoi-ban-be input[type="submit"] {
+#nut-tim-ban {
     height: 38px;
     border-radius: 8px;
     background-color: #4f46e5;
@@ -122,7 +104,7 @@
     font-weight: 600;
 }
 
-.vung-chua-noi-dung-da-luu {
+.khung-danh-sach {
     border: 1px dashed #cbd5e1;
     min-height: 100px;
     border-radius: 12px;
@@ -138,6 +120,6 @@
     margin-top: 12px;
 }
 
-.item {
+.cot-ban-be {
     flex: 1;
 }

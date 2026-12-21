@@ -80,9 +80,7 @@
     display: none;
 }
 
-.form-them-tai-lieu .input,
-.danh-muc,
-.pham-vi {
+.form-them-tai-lieu .input {
     width: 100%;
     height: 38px;
     padding: 6px 10px;

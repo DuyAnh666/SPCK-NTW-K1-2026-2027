@@ -77,19 +77,19 @@
     <!-- Khối tổng quan -->
     <div class="khoi-tong-quan">
         <!-- Khối thống kê số bài viết -->
-        <div class="thongke1">
-            <div class="thongke11">
-                <h2>0</h2>
+        <div class="hang-thong-ke">
+            <div class="the-thong-ke">
+                <h2 id="so-bai-viet">0</h2>
                 <span>Bài thảo luận của tôi</span>
             </div>
 
-            <div class="thongke11">
-                <h2>0</h2>
+            <div class="the-thong-ke">
+                <h2 id="so-tai-lieu">0</h2>
                 <span>Tài liệu đã chia sẻ</span>
             </div>
 
-            <div class="thongke11">
-                <h2>0</h2>
+            <div class="the-thong-ke">
+                <h2 id="so-da-luu">0</h2>
                 <span>Nội dung đã lưu</span>
             </div>
         </div> <br> <br>
@@ -98,6 +98,7 @@
 
         <div class="tongQuan">
             <h3>Nội dung chờ duyệt/ Cần chỉnh sửa</h3>
+            <div id="ds-cho-duyet"></div>
         </div>
     </div>
 
@@ -105,7 +106,7 @@
 
     <div class="khoi-da-luu">
         <h3>Nội dung đã lưu</h3>
-        <div class="vung-chua-noi-dung-da-luu">
+        <div class="khung-danh-sach" id="ds-da-luu">
             <!-- Lưu trữ nội dung đã lưu -->
         </div>
     </div> 
@@ -113,19 +114,20 @@
 
     <div class="khoi-ban-be">
         <h3>Quản lý bạn bè</h3>
-        <input type="text" placeholder="Tìm thành viên theo tên đăng nhập hoặc họ tên" style="width: 80%;">
-        <input type="submit" value="Tìm thành viên" style="width: 19%;">
+        <input type="text" id="o-tim-ban" placeholder="Tìm thành viên theo tên đăng nhập hoặc họ tên" style="width: 80%;">
+        <input type="button" id="nut-tim-ban" value="Tìm thành viên" style="width: 19%;">
+        <div id="ket-qua-tim-ban"></div>
         <div class="quan-ly-ban-be">
-            <div class="item">
+            <div class="cot-ban-be">
                 <p>Lời mời đang chờ</p>
-                <div class="vung-chua-noi-dung-da-luu">
+                <div class="khung-danh-sach" id="ds-loi-moi">
                     <!-- Lưu trữ lời mời đang chờ -->
                 </div>
             </div>
 
-            <div class="item">
+            <div class="cot-ban-be">
                 <p>Bạn bè của tôi</p>
-                <div class="vung-chua-noi-dung-da-luu">
+                <div class="khung-danh-sach" id="ds-ban-be">
                     <!-- Lưu trữ danh sách bạn bè -->
                 </div>
             </div>

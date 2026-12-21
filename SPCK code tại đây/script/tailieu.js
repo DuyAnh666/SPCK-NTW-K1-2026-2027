@@ -58,7 +58,7 @@ huyForm.addEventListener("click", anForm);
 var formTaoTaiLieu = document.getElementById('form-tao-tai-lieu');
 var vungDanhSachTaiLieu = document.getElementById('ds-tai-lieu');
 
-var duLieuCu = localStorage.getItem("l21_taiLieu");
+var duLieuCu = localStorage.getItem("dsTaiLieu");
 var dsTaiLieu = [];
 if (duLieuCu !== null){
     dsTaiLieu = JSON.parse(duLieuCu);
@@ -84,9 +84,9 @@ formTaoTaiLieu.addEventListener("submit", function(e) {
             if (dsTaiLieu[i].id === idDangSua) {
                 dsTaiLieu[i].tieuDe = tieuDe;
                 dsTaiLieu[i].url = url;
-                dsTaiLieu[i].loaiTaiLieu = loaiTaiLieu;
-                dsTaiLieu[i].phamViTaiLieu = phamViTaiLieu;
-                dsTaiLieu[i].moTaTaiLieu = moTaTaiLieu;
+                dsTaiLieu[i].danhMuc = loaiTaiLieu;
+                dsTaiLieu[i].phamVi = phamViTaiLieu;
+                dsTaiLieu[i].moTa = moTaTaiLieu;
                 break;
             };
 
@@ -98,18 +98,21 @@ formTaoTaiLieu.addEventListener("submit", function(e) {
             id: Date.now(),
             tieuDe: tieuDe,
             url: url,
-            loaiTaiLieu: loaiTaiLieu,
-            phamViTaiLieu: phamViTaiLieu,
-            moTaTaiLieu: moTaTaiLieu,
+            danhMuc: loaiTaiLieu,
+            phamVi: phamViTaiLieu,
+            moTa: moTaTaiLieu,
             ngayTao: Date.now(),
             tacGia: currentUser.tenDN,
-            tenTacGia: currentUser.hoTen
+            tenTacGia: currentUser.hoTen,
+            duyet: "choDuyet",
+            ghiChuAdmin: "",
+            baoCao: {}
             };
 
             dsTaiLieu.unshift(taiLieuMoi);
         };
 
-    localStorage.setItem("l21_taiLieu", JSON.stringify(dsTaiLieu));
+    localStorage.setItem("dsTaiLieu", JSON.stringify(dsTaiLieu));
 
     formTaoTaiLieu.reset();
     anForm();
@@ -134,15 +137,19 @@ function veDsTaiLieu(){
     for(var i = 0; i<dsTaiLieu.length; i++){
         var tl = dsTaiLieu[i];
 
-        if (danhMucLoc !== "Tất cả danh mục" && tl.loaiTaiLieu !== danhMucLoc){
+        if (danhMucLoc !== "Tất cả danh mục" && tl.danhMuc !== danhMucLoc){
             continue;
         }
 
-        if (phamViLoc !== "Tất cả phạm vi" && tl.phamViTaiLieu !== phamViLoc){
+        if (phamViLoc === "cuaToi") {
+            if (currentUser === null || tl.tacGia !== currentUser.tenDN) {
+                continue;
+            }
+        } else if (phamViLoc !== "tatCa" && tl.phamVi !== phamViLoc) {
             continue;
         }
 
-        var chuoiTim = (tl.tieuDe + "  " + tl.moTaTaiLieu).toLowerCase();
+        var chuoiTim = (tl.tieuDe + "  " + tl.moTa).toLowerCase();
         if (tuKhoa !== "" && !chuoiTim.includes(tuKhoa)){
             continue;
         }
@@ -183,11 +190,17 @@ function veDsTaiLieu(){
             <button type="button" onclick="xoaTaiLieu(${tl.id})">Xóa</button>
             `
         }
+        var tenPhamVi = "Công khai";
+        if (tl.phamVi === "banBe") {
+            tenPhamVi = "Bạn bè";
+        } else if (tl.phamVi === "riengTu") {
+            tenPhamVi = "Chỉ mình tôi";
+        }
         html += `
         <div>
-            <p>Danh mục: ${tl.loaiTaiLieu} | Phạm vi: ${tl.phamViTaiLieu}</p>
+            <p>Danh mục: ${tl.danhMuc} | Phạm vi: ${tenPhamVi}</p>
             <h3>Tiêu đề: ${tl.tieuDe}</h3>
-            <p>Mô tả: ${tl.moTaTaiLieu}</p>
+            <p>Mô tả: ${tl.moTa}</p>
             <a href="${tl.url}" target="_blank">Mở tài liệu</a>
             ${nutQuanLy}
             <button type="button" onclick="luuTaiLieu(${tl.id})">${chuNutLuu}</button>
@@ -215,7 +228,7 @@ function xoaTaiLieu(id){
             break;
         }
     }
-    localStorage.setItem("l21_taiLieu", JSON.stringify(dsTaiLieu));
+    localStorage.setItem("dsTaiLieu", JSON.stringify(dsTaiLieu));
     veDsTaiLieu();
 
 }
@@ -227,9 +240,9 @@ function suaTaiLieu(id){
 
             document.getElementById("tieu-de-tai-lieu").value = tl.tieuDe;
             document.getElementById("duong-dan-tai-lieu").value = tl.url;
-            document.getElementById("loai-tai-lieu").value = tl.loaiTaiLieu;
-            document.getElementById("pham-vi-tai-lieu").value = tl.phamViTaiLieu;
-            document.getElementById("mo-ta-tai-lieu").value = tl.moTaTaiLieu;
+            document.getElementById("loai-tai-lieu").value = tl.danhMuc;
+            document.getElementById("pham-vi-tai-lieu").value = tl.phamVi;
+            document.getElementById("mo-ta-tai-lieu").value = tl.moTa;
 
             idDangSua = id;
             hienThiForm();
