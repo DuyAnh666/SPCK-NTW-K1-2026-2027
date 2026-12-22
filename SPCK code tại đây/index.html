@@ -30,26 +30,31 @@
                     <li id="user">
                         <p id="name-user"></p>
                         <div id="user-content">
-                            
-                            <div class="notification">
-                                <input type="button" value="Thông báo">
-                                <div class="pre-notification">
-                                    <div class="panel-title-row">
-                                        <strong>Thông báo</strong> 
-                                    </div>
-                                    <div class="detail-pre-notification">Chưa có thông báo nào</div>
-                                    <input type="button" class="view-all" value="Xem tất cả">
-                                </div>
-                            </div>
-                            
                             <div class="profile">
                                 <input type="button" value="Hồ sơ">
                                 <div class="pre-profile">
-                                    <a href="#" id="profile-menu-btn">Chỉnh sửa hồ sơ</a>
-                                    <a href="#" id="change-password-btn">Đổi mật khẩu</a>
+                                    <a href="#" id="change-tenDN">đổi tên đăng nhập</a>
+                                    <div class="change-tenDN">
+                                        <input type="text" placeholder="Tên đăng nhập cũ">
+                                        <input type="text" placeholder="Tên đăng nhập mới">
+                                        <input type="button" id="accept-change-tenDN" value="xác nhận đổi">
+                                    </div>
+
+                                    <a href="#" id="change-hoTen">đổi họ tên hiển thị</a>
+                                    <div class="change-hoTen">
+                                        <input type="text" placeholder="Tên hiển thị mới">
+                                        <input type="button" id="accept-change-hoTen" value="xác nhận đổi">
+                                    </div>
+                                    <a href="#" id="change-matKhau">Đổi mật khẩu</a>
+                                    <div class="change-matKhau">
+                                        <input type="password" placeholder="Mật khẩu cũ">
+                                        <input type="password" placeholder="Mật khẩu mới">
+                                        <input type="password" placeholder="Xác nhận mật khẩu mới">
+                                        <input type="button" id="accept-change-matKhau" value="xác nhận đổi">
+                                    </div>
                                 </div>
                             </div>
-                            
+
                             <input type="button" id="logout-btn" value="Đăng xuất">
                         </div>
                     </li>
@@ -115,8 +120,8 @@
 
         <section id="question-filter">
             <div>
-                <input type="button" value="Tất cả" class="filter-btn">
-                <input type="button" value="Tương tác nhiều nhất" class="filter-btn">
+                <input type="button" value="Tất cả" class="filter-btn" id="filter-all">
+                <input type="button" value="Tương tác nhiều nhất" class="filter-btn" id="filter-hot">
             </div>
             
             <input type="text" placeholder="Tìm kiếm bài thảo luận...">

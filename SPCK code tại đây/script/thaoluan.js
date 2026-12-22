@@ -60,7 +60,6 @@ function veDsBaiViet() {
                         <p> · ${bv.phamVi} · </p>
                         <p>#${bv.chuDe}</p>
                     </div>
-                    <p class="thaoLuan-card-action">...</p> 
                 </div>
                 <h3 class="card-title">${bv.tieuDe}</h3>
                 <p class="card-body">${bv.noiDung}</p>
@@ -123,6 +122,152 @@ else {
         localStorage.removeItem("currentUser");
         window.location = "index.html";
     }
+
+    var profileBtn = document.querySelector(".profile > input");
+    var preProfile = document.querySelector(".pre-profile");
+    profileBtn.onclick = function () {
+        if (preProfile.style.display == "block") {
+            preProfile.style.display = "none";
+        } else {
+            preProfile.style.display = "block";
+        }
+    };
+
+    var linkTenDN = document.getElementById("change-tenDN");
+    var boxTenDN = document.querySelector(".change-tenDN");
+    var linkHoTen = document.getElementById("change-hoTen");
+    var inputHoTen = document.querySelector(".change-hoTen");
+    var linkMatKhau = document.getElementById("change-matKhau");
+    var boxMatKhau = document.querySelector(".change-matKhau");
+    linkTenDN.onclick = function () {
+        if (boxTenDN.style.display == "block") {
+            boxTenDN.style.display = "none";
+        } else {
+            boxTenDN.style.display = "block";
+        }
+        inputHoTen.style.display = "none";
+        boxMatKhau.style.display = "none";
+    };
+    linkHoTen.onclick = function () {
+        if (inputHoTen.style.display == "block") {
+            inputHoTen.style.display = "none";
+        } else {
+            inputHoTen.style.display = "block";
+        }
+        boxTenDN.style.display = "none";
+        boxMatKhau.style.display = "none";
+    };
+    linkMatKhau.onclick = function () {
+        if (boxMatKhau.style.display == "block") {
+            boxMatKhau.style.display = "none";
+        } else {
+            boxMatKhau.style.display = "block";
+        }
+        boxTenDN.style.display = "none";
+        inputHoTen.style.display = "none";
+    };
+
+    var btnAcceptTenDN = document.getElementById("accept-change-tenDN");
+    btnAcceptTenDN.onclick = function () {
+        var inputsTenDN = boxTenDN.querySelectorAll("input");
+        var cu = inputsTenDN[0].value;
+        var moi = inputsTenDN[1].value;
+
+        if (cu == "" || moi == "") {
+            alert("Vui lòng nhập đầy đủ tên đăng nhập cũ và mới!");
+            return;
+        }
+        if (cu != currentUser.tenDN) {
+            alert("Tên đăng nhập cũ không đúng!");
+            return;
+        }
+
+        var dsTaiKhoan = JSON.parse(localStorage.getItem("dsTaiKhoan"));
+        for (var i = 0; i < dsTaiKhoan.length; i++) {
+            if (dsTaiKhoan[i].tenDN == moi) {
+                alert("Tên đăng nhập mới đã tồn tại!");
+                return;
+            }
+        }
+
+        for (var i = 0; i < dsTaiKhoan.length; i++) {
+            if (dsTaiKhoan[i].tenDN == cu) {
+                dsTaiKhoan[i].tenDN = moi;
+                currentUser = dsTaiKhoan[i];
+                break;
+            }
+        }
+        localStorage.setItem("dsTaiKhoan", JSON.stringify(dsTaiKhoan));
+        localStorage.setItem("currentUser", JSON.stringify(currentUser));
+
+        inputsTenDN[0].value = "";
+        inputsTenDN[1].value = "";
+        boxTenDN.style.display = "none";
+        alert("Đổi tên đăng nhập thành công!");
+    };
+
+    var btnAcceptHoTen = document.getElementById("accept-change-hoTen");
+    btnAcceptHoTen.onclick = function () {
+        var hoTenMoi = inputHoTen.querySelector("input").value;
+        if (hoTenMoi == "") {
+            alert("Vui lòng nhập họ tên mới!");
+            return;
+        }
+
+        var dsTaiKhoan = JSON.parse(localStorage.getItem("dsTaiKhoan"));
+        for (var i = 0; i < dsTaiKhoan.length; i++) {
+            if (dsTaiKhoan[i].tenDN == currentUser.tenDN) {
+                dsTaiKhoan[i].hoTen = hoTenMoi;
+                currentUser = dsTaiKhoan[i];
+                break;
+            }
+        }
+        localStorage.setItem("dsTaiKhoan", JSON.stringify(dsTaiKhoan));
+        localStorage.setItem("currentUser", JSON.stringify(currentUser));
+
+        nameUser.textContent = currentUser.hoTen;
+        inputHoTen.querySelector("input").value = "";
+        inputHoTen.style.display = "none";
+        alert("Đổi họ tên hiển thị thành công!");
+    };
+
+    var btnAcceptMatKhau = document.getElementById("accept-change-matKhau");
+    btnAcceptMatKhau.onclick = function () {
+        var inputsMK = boxMatKhau.querySelectorAll("input");
+        var mkCu = inputsMK[0].value;
+        var mkMoi = inputsMK[1].value;
+        var mkXacNhan = inputsMK[2].value;
+
+        if (mkCu == "" || mkMoi == "" || mkXacNhan == "") {
+            alert("Vui lòng nhập đầy đủ thông tin mật khẩu!");
+            return;
+        }
+        if (mkCu != currentUser.matKhau) {
+            alert("Mật khẩu cũ không đúng!");
+            return;
+        }
+        if (mkMoi != mkXacNhan) {
+            alert("Mật khẩu xác nhận không khớp!");
+            return;
+        }
+
+        var dsTaiKhoan = JSON.parse(localStorage.getItem("dsTaiKhoan"));
+        for (var i = 0; i < dsTaiKhoan.length; i++) {
+            if (dsTaiKhoan[i].tenDN == currentUser.tenDN) {
+                dsTaiKhoan[i].matKhau = mkMoi;
+                currentUser = dsTaiKhoan[i];
+                break;
+            }
+        }
+        localStorage.setItem("dsTaiKhoan", JSON.stringify(dsTaiKhoan));
+        localStorage.setItem("currentUser", JSON.stringify(currentUser));
+
+        inputsMK[0].value = "";
+        inputsMK[1].value = "";
+        inputsMK[2].value = "";
+        boxMatKhau.style.display = "none";
+        alert("Đổi mật khẩu thành công!");
+    };
 
     var questionBtn = document.getElementById("question-btn");
     var questionPostBox = document.getElementById("question-post-box")
@@ -205,10 +350,39 @@ else {
                 localStorage.setItem("dsBaiViet", JSON.stringify(dsBaiViet));
 
                 input.value = "";
+                veDsBaiViet();
                 break;
             }
         }
     }
+
+    var btnFilterAll = document.getElementById("filter-all");
+    var btnFilterHot = document.getElementById("filter-hot");
+
+    btnFilterAll.onclick = function () {
+        var dataBaiVietMoi = localStorage.getItem("dsBaiViet");
+        if (dataBaiVietMoi != null && dataBaiVietMoi != "" && dataBaiVietMoi != "undefined") {
+            dsBaiViet = JSON.parse(dataBaiVietMoi);
+        }
+        veDsBaiViet();
+    };
+
+    btnFilterHot.onclick = function () {
+        var dsCopy = dsBaiViet.slice();
+        for (var i = 0; i < dsCopy.length - 1; i++) {
+            for (var j = i + 1; j < dsCopy.length; j++) {
+                var tuongTacI = dsCopy[i].camXuc.like + dsCopy[i].camXuc.dislike + dsCopy[i].binhLuan.length;
+                var tuongTacJ = dsCopy[j].camXuc.like + dsCopy[j].camXuc.dislike + dsCopy[j].binhLuan.length;
+                if (tuongTacI > tuongTacJ) {
+                    var temp = dsCopy[i];
+                    dsCopy[i] = dsCopy[j];
+                    dsCopy[j] = temp;
+                }
+            }
+        }
+        dsBaiViet = dsCopy;
+        veDsBaiViet();
+    };
 
     if (currentUser.vaiTro == "admin") {
         document.getElementById("admin-link").style.display = "block";

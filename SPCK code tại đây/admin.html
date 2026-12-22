@@ -24,29 +24,34 @@
                     <li><a href="canhan.html">Cá nhân</a></li>
                     <li><a id="admin-link" href="admin.html" class="isIn">Quản trị</a></li>
                     
-                    <li id="user" style="display: block;">
+                    <li id="user">
                         <p id="name-user"></p>
                         <div id="user-content">
-
-                            <div class="notification">
-                                <input type="button" value="Thông báo">
-                                <div class="pre-notification" >
-                                    <div class="panel-title-row">
-                                        <strong>Thông báo</strong> 
-                                    </div>
-                                    <div class="detail-pre-notification"></div>
-                                    <input type="button" class="view-all" value="Xem tất cả">
-                                </div>
-                            </div>
-                            
                             <div class="profile">
                                 <input type="button" value="Hồ sơ">
-                                <div class="pre-profile" >
-                                    <a href="#" id="profile-menu-btn">Chỉnh sửa hồ sơ</a>
-                                    <a href="#" id="change-password-btn">Đổi mật khẩu</a>
+                                <div class="pre-profile">
+                                    <a href="#" id="change-tenDN">đổi tên đăng nhập</a>
+                                    <div class="change-tenDN">
+                                        <input type="text" placeholder="Tên đăng nhập cũ">
+                                        <input type="text" placeholder="Tên đăng nhập mới">
+                                        <input type="button" id="accept-change-tenDN" value="xác nhận đổi">
+                                    </div>
+
+                                    <a href="#" id="change-hoTen">đổi họ tên hiển thị</a>
+                                    <div class="change-hoTen">
+                                        <input type="text" placeholder="Tên hiển thị mới">
+                                        <input type="button" id="accept-change-hoTen" value="xác nhận đổi">
+                                    </div>
+                                    <a href="#" id="change-matKhau">Đổi mật khẩu</a>
+                                    <div class="change-matKhau">
+                                        <input type="password" placeholder="Mật khẩu cũ">
+                                        <input type="password" placeholder="Mật khẩu mới">
+                                        <input type="password" placeholder="Xác nhận mật khẩu mới">
+                                        <input type="button" id="accept-change-matKhau" value="xác nhận đổi">
+                                    </div>
                                 </div>
                             </div>
-                            
+
                             <input type="button" id="logout-btn" value="Đăng xuất">
                         </div>
                     </li>
@@ -78,12 +83,6 @@
                         <h2>Danh sách chờ duyệt &amp; báo cáo</h2>
                         <p>Duyệt bài viết, tài liệu, bình luận và xử lý báo cáo từ thành viên.</p>
                     </div>
-                    <select id="process-filter">
-                        <option value="all">Tất cả nội dung</option>
-                        <option value="post">Bài thảo luận</option>
-                        <option value="comment">Bình luận</option>
-                        <option value="document">Tài liệu</option>
-                    </select>
                 </div>
                 <div id="pending-list"></div>
             </div>

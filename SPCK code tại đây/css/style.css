@@ -72,7 +72,6 @@ nav a:hover {
     background-color: #f1f5f9;
     color: #0f172a;
 }
-/* đang ở trang nào thì thêm cái này vô thẻ a trang đấy*/
 .isIn {
     background-color: #eff6ff;
     color: #3b82f6;
@@ -117,11 +116,11 @@ nav a:hover {
     padding: 8px;
     text-align: left;
 }
-.notification, .profile {
+.profile {
     position: relative;
 }
 
-.notification > input, .profile > input, #logout-btn {
+.profile > input, #logout-btn {
     display: block;
     width: 100%;
     background-color: #fff;
@@ -134,56 +133,26 @@ nav a:hover {
     text-align: left;
 }
 
-.notification > input:hover, .profile > input:hover {
+.profile > input:hover {
     background-color: #f8fafc;
     color: #3b82f6;
     cursor: pointer;
 }
 
+.change-tenDN, .change-hoTen, .change-matKhau {
+    display: none;
+    padding: 6px 10px 10px;
+}
+
+.change-tenDN input, .change-hoTen input, .change-matKhau input {
+    width: 100%;
+    padding: 8px 10px;
+    margin-top: 6px;
+}
+
 #logout-btn:hover {
     background-color: #fef2f2;
     color: #b91c1c;
-    cursor: pointer;
-}
-.pre-notification {
-    display: none;
-    position: absolute;
-    top: 0px;
-    right: 215px;
-    width: 340px;
-    background-color: #ffffff;
-    border: 1px solid #e2e8f0;
-    padding: 18px;
-}
-.panel-title-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 16px;
-    color: #0f172a;
-}
-.detail-pre-notification {
-    border: 1px dashed #cbd5e1;
-    border-radius: 12px;
-    padding: 6px 8px;
-    color: #64748b;
-    font-size: 14px;
-    height: 85px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-.view-all {
-    border: none;
-    background-color: white;
-    color: #3b82f6;
-    font-weight: 600;
-    font-size: 14px;
-    text-align: center;
-    width: 100%;
-    padding: 4px;
-}
-.view-all:hover{
     cursor: pointer;
 }
 .pre-profile {
@@ -400,8 +369,6 @@ section {
     padding: 20px 24px;
 }
 .card-header {
-    display: flex;
-    justify-content: space-between;
     margin-bottom: 14px;
 }
 .card-header-content {
@@ -411,9 +378,7 @@ section {
     font-size: 14.5px;
     color: #0f172a;
 }
-.thaoLuan-card-action:hover {
-    background-color: #0f172a;
-}
+
 .card-title {
     font-size: 19px;
     font-weight: 700;
@@ -529,21 +494,12 @@ section {
 .manage-process-header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 16px;
 }
 .manage-process-header p {
     font-size: 14.5px;
     color: #64748b;
 }
-#process-filter {
-    padding: 10px 16px;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    font-size: 14.5px;
-    font-weight: 500;
-    color: #0f172a;
-}
+
 #content-stat {
     display: none;
 }
@@ -645,14 +601,6 @@ section {
 @media (max-width: 768px) {
     .admin-panel {
         padding: 20px;
-    }
-
-    .manage-process-header {
-        flex-direction: column;
-    }
-
-    #process-filter {
-        width: 100%;
     }
 
     .detail-card {

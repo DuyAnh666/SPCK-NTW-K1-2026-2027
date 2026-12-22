@@ -22,6 +22,152 @@ logoutBtn.onclick = function () {
     window.location = "index.html";
 }
 
+var profileBtn = document.querySelector(".profile > input");
+var preProfile = document.querySelector(".pre-profile");
+profileBtn.onclick = function () {
+    if (preProfile.style.display == "block") {
+        preProfile.style.display = "none";
+    } else {
+        preProfile.style.display = "block";
+    }
+};
+
+var linkTenDN = document.getElementById("change-tenDN");
+var boxTenDN = document.querySelector(".change-tenDN");
+var linkHoTen = document.getElementById("change-hoTen");
+var inputHoTen = document.querySelector(".change-hoTen");
+var linkMatKhau = document.getElementById("change-matKhau");
+var boxMatKhau = document.querySelector(".change-matKhau");
+linkTenDN.onclick = function () {
+    if (boxTenDN.style.display == "block") {
+        boxTenDN.style.display = "none";
+    } else {
+        boxTenDN.style.display = "block";
+    }
+    inputHoTen.style.display = "none";
+    boxMatKhau.style.display = "none";
+};
+linkHoTen.onclick = function () {
+    if (inputHoTen.style.display == "block") {
+        inputHoTen.style.display = "none";
+    } else {
+        inputHoTen.style.display = "block";
+    }
+    boxTenDN.style.display = "none";
+    boxMatKhau.style.display = "none";
+};
+linkMatKhau.onclick = function () {
+    if (boxMatKhau.style.display == "block") {
+        boxMatKhau.style.display = "none";
+    } else {
+        boxMatKhau.style.display = "block";
+    }
+    boxTenDN.style.display = "none";
+    inputHoTen.style.display = "none";
+};
+
+var btnAcceptTenDN = document.getElementById("accept-change-tenDN");
+btnAcceptTenDN.onclick = function () {
+    var inputsTenDN = boxTenDN.querySelectorAll("input");
+    var cu = inputsTenDN[0].value;
+    var moi = inputsTenDN[1].value;
+
+    if (cu == "" || moi == "") {
+        alert("Vui lòng nhập đầy đủ tên đăng nhập cũ và mới!");
+        return;
+    }
+    if (cu != currentUser.tenDN) {
+        alert("Tên đăng nhập cũ không đúng!");
+        return;
+    }
+
+    var dsTaiKhoan = JSON.parse(localStorage.getItem("dsTaiKhoan"));
+    for (var i = 0; i < dsTaiKhoan.length; i++) {
+        if (dsTaiKhoan[i].tenDN == moi) {
+            alert("Tên đăng nhập mới đã tồn tại!");
+            return;
+        }
+    }
+
+    for (var i = 0; i < dsTaiKhoan.length; i++) {
+        if (dsTaiKhoan[i].tenDN == cu) {
+            dsTaiKhoan[i].tenDN = moi;
+            currentUser = dsTaiKhoan[i];
+            break;
+        }
+    }
+    localStorage.setItem("dsTaiKhoan", JSON.stringify(dsTaiKhoan));
+    localStorage.setItem("currentUser", JSON.stringify(currentUser));
+
+    inputsTenDN[0].value = "";
+    inputsTenDN[1].value = "";
+    boxTenDN.style.display = "none";
+    alert("Đổi tên đăng nhập thành công!");
+};
+
+var btnAcceptHoTen = document.getElementById("accept-change-hoTen");
+btnAcceptHoTen.onclick = function () {
+    var hoTenMoi = inputHoTen.querySelector("input").value;
+    if (hoTenMoi == "") {
+        alert("Vui lòng nhập họ tên mới!");
+        return;
+    }
+
+    var dsTaiKhoan = JSON.parse(localStorage.getItem("dsTaiKhoan"));
+    for (var i = 0; i < dsTaiKhoan.length; i++) {
+        if (dsTaiKhoan[i].tenDN == currentUser.tenDN) {
+            dsTaiKhoan[i].hoTen = hoTenMoi;
+            currentUser = dsTaiKhoan[i];
+            break;
+        }
+    }
+    localStorage.setItem("dsTaiKhoan", JSON.stringify(dsTaiKhoan));
+    localStorage.setItem("currentUser", JSON.stringify(currentUser));
+
+    nameUser.textContent = currentUser.hoTen;
+    inputHoTen.querySelector("input").value = "";
+    inputHoTen.style.display = "none";
+    alert("Đổi họ tên hiển thị thành công!");
+};
+
+var btnAcceptMatKhau = document.getElementById("accept-change-matKhau");
+btnAcceptMatKhau.onclick = function () {
+    var inputsMK = boxMatKhau.querySelectorAll("input");
+    var mkCu = inputsMK[0].value;
+    var mkMoi = inputsMK[1].value;
+    var mkXacNhan = inputsMK[2].value;
+
+    if (mkCu == "" || mkMoi == "" || mkXacNhan == "") {
+        alert("Vui lòng nhập đầy đủ thông tin mật khẩu!");
+        return;
+    }
+    if (mkCu != currentUser.matKhau) {
+        alert("Mật khẩu cũ không đúng!");
+        return;
+    }
+    if (mkMoi != mkXacNhan) {
+        alert("Mật khẩu xác nhận không khớp!");
+        return;
+    }
+
+    var dsTaiKhoan = JSON.parse(localStorage.getItem("dsTaiKhoan"));
+    for (var i = 0; i < dsTaiKhoan.length; i++) {
+        if (dsTaiKhoan[i].tenDN == currentUser.tenDN) {
+            dsTaiKhoan[i].matKhau = mkMoi;
+            currentUser = dsTaiKhoan[i];
+            break;
+        }
+    }
+    localStorage.setItem("dsTaiKhoan", JSON.stringify(dsTaiKhoan));
+    localStorage.setItem("currentUser", JSON.stringify(currentUser));
+
+    inputsMK[0].value = "";
+    inputsMK[1].value = "";
+    inputsMK[2].value = "";
+    boxMatKhau.style.display = "none";
+    alert("Đổi mật khẩu thành công!");
+};
+
 var tabContent = document.getElementById("tab-content");
 var tabStats = document.getElementById("tab-stats");
 var tabAccounts = document.getElementById("tab-accounts");
@@ -185,12 +331,61 @@ statUsers.textContent = dsTaiKhoan.length;
 
 var soBaiDaDuyet = 0;
 var soBaiChoDuyet = 0;
+var soComment = 0;
 for (var i = 0; i < dsBaiViet.length; i++) {
     if (dsBaiViet[i].duyet == "daDuyet") {
         soBaiDaDuyet++;
     } else if (dsBaiViet[i].duyet == "choDuyet") {
         soBaiChoDuyet++;
     }
+    soComment += dsBaiViet[i].binhLuan.length;
 }
 document.getElementById("stat-approved").textContent = soBaiDaDuyet;
 document.getElementById("stat-pending").textContent = soBaiChoDuyet;
+document.getElementById("stat-comments").textContent = soComment;
+
+var dsTaiLieu = JSON.parse(localStorage.getItem("dsTaiLieu")) || [];
+document.getElementById("stat-docs").textContent = dsTaiLieu.length;
+
+function TKTK(){
+    var accountList = document.getElementById("account-list");
+    accountList.innerHTML = "";
+
+    var html = "";
+    for (var i=0; i<dsTaiKhoan.length; i++){
+        if (dsTaiKhoan[i].trangThai == 0) {
+            html += `
+            <div>
+                <p><b>${dsTaiKhoan[i].hoTen}:</b> <input type="button" onclick="lockTK('${dsTaiKhoan[i].tenDN}')" value="Khóa tài khoản"></p>
+            </div>
+        `}
+        else{
+            html += `
+            <div>
+                <p><b>${dsTaiKhoan[i].hoTen}:</b> <input type="button" onclick="lockTK('${dsTaiKhoan[i].tenDN}')" value="Mở tài khoản"></p>
+            </div>
+        `}
+    }
+    accountList.insertAdjacentHTML("afterbegin", html);
+}
+TKTK();
+function lockTK(id){
+    if (id == currentUser.tenDN) {
+        alert("Không thể tự khóa tài khoản đang sử dụng!");
+        return;
+    }
+
+    for (var i = 0; i < dsTaiKhoan.length; i++) {
+        if (dsTaiKhoan[i].tenDN == id) {
+            if (dsTaiKhoan[i].trangThai == 0) {
+                dsTaiKhoan[i].trangThai = 1;
+            } 
+            else {
+                dsTaiKhoan[i].trangThai = 0;
+            }
+            break;
+        }
+    }
+    localStorage.setItem("dsTaiKhoan", JSON.stringify(dsTaiKhoan));
+    TKTK();
+}
