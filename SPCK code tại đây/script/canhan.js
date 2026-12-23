@@ -1,40 +1,4 @@
 var khoiTongQuan = document.querySelector(".khoi-tong-quan");
-var dataCurrentUser = localStorage.getItem("currentUser");
-var currentUser = null;
-if (dataCurrentUser !== null && dataCurrentUser !== "" && dataCurrentUser !=="undefined"){
-    currentUser = JSON.parse(dataCurrentUser);
-}
-
-var loginBtn = document.getElementById("login-btn");
-if (currentUser === null) {
-    loginBtn.onclick = function () {
-        window.location = "login.html";
-    };
-} else {
-    loginBtn.style.display = "none";
-    document.getElementById("user").style.display = "block";
-
-    var nameUser = document.getElementById("name-user");
-    nameUser.textContent = currentUser.hoTen;
-
-    nameUser.onclick = function () {
-        var menuUser = document.getElementById("user-content");
-        if (menuUser.style.display === "block") {
-            menuUser.style.display = "none";
-        } else {
-            menuUser.style.display = "block";
-        }
-    };
-
-    document.getElementById("logout-btn").onclick = function () {
-        localStorage.removeItem("currentUser");
-        window.location = "canhan.html";
-    };
-
-    if (currentUser.vaiTro === "admin") {
-        document.getElementById("admin-link").style.display = "block";
-    }
-}
 var khoiDaLuu = document.querySelector(".khoi-da-luu");
 var khoiBanBe = document.querySelector(".khoi-ban-be");
 
