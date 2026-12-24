@@ -114,20 +114,6 @@ function veDaLuu(){
         }
     }
 
-    for (var i = 0; i< dsBaiViet.length; i++){
-        var bv = dsBaiViet[i];
-        var maLuu = "bv_" +bv.id;
-        if (currentUser.daLuu.includes(maLuu)){
-            html += `
-                <div>
-                    <p>Bài thảo luận: ${bv.tieuDe}</p>
-                    <p>Mô tả: ${bv.noiDung}</p>
-                    <button type="button"  class="nut-bam" onclick="boLuu('${maLuu}')">Bỏ lưu</button>
-                </div>
-            `;
-        }
-    }
-
     if (html === ""){
         html = "<p>Bạn chưa lưu nội dung nào.</p>";
     }

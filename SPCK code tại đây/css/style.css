@@ -139,12 +139,12 @@ nav a:hover {
     cursor: pointer;
 }
 
-.change-tenDN, .change-hoTen, .change-matKhau {
+.change-hoTen, .change-matKhau {
     display: none;
     padding: 6px 10px 10px;
 }
 
-.change-tenDN input, .change-hoTen input, .change-matKhau input {
+.change-hoTen input, .change-matKhau input {
     width: 100%;
     padding: 8px 10px;
     margin-top: 6px;

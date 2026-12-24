@@ -33,13 +33,17 @@ formTaoTaiLieu.addEventListener("submit", function(e) {
     e.preventDefault(); // chặn trình duyệt tải trang
 
     var tieuDe = document.getElementById("tieu-de-tai-lieu").value.trim();
-    var url = document.getElementById('duong-dan-tai-lieu').value;
+    var url = document.getElementById('duong-dan-tai-lieu').value.trim();
     var loaiTaiLieu = document.getElementById('loai-tai-lieu').value;
     var phamViTaiLieu = document.getElementById('pham-vi-tai-lieu').value;
     var moTaTaiLieu = document.getElementById('mo-ta-tai-lieu').value.trim(); 
 
     if(!tieuDe || !url || !moTaTaiLieu){
         alert("Vui lòng nhập đầy đủ tiêu đề, đường dẫn, mô tả");
+        return;
+    }
+    if (!url.startsWith("http://") && !url.startsWith("https://")){
+        alert("Đường dẫn phải bắt đầu bằng https:// hoặc http://");
         return;
     }
     if (idDangSua !== null){
@@ -67,9 +71,7 @@ formTaoTaiLieu.addEventListener("submit", function(e) {
             ngayTao: Date.now(),
             tacGia: currentUser.tenDN,
             tenTacGia: currentUser.hoTen,
-            duyet: "daDuyet",
-            ghiChuAdmin: "",
-            baoCao: {}
+            duyet: "daDuyet"
             };
 
             dsTaiLieu.unshift(taiLieuMoi);
@@ -77,7 +79,6 @@ formTaoTaiLieu.addEventListener("submit", function(e) {
 
     localStorage.setItem("dsTaiLieu", JSON.stringify(dsTaiLieu));
 
-    formTaoTaiLieu.reset();
     anForm();
     veDsTaiLieu();
 
